@@ -1,174 +1,1644 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>flyday.me</title>
-  
-  <!-- Favicon з іконкою fd -->
-  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="theme-color" content="#0B1120" />
+    <title>Flyday.me — Weekend Escape</title>
 
-  <style>
-    * { 
-      margin: 0; 
-      padding: 0; 
-      box-sizing: border-box; 
-    }
+    <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600;700&family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet" />
 
-    body, html {
-      width: 100%;
-      height: 100%;
-      overflow: hidden;
-      background: #0B1120;
-      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
-      font-weight: 700;
-      color: #F1F5F9;
-    }
+    <style>
+        :root {
+            --space-4: 4px;
+            --space-8: 8px;
+            --space-12: 12px;
+            --space-16: 16px;
+            --space-20: 20px;
+            --space-24: 24px;
+            --space-32: 32px;
+            --space-48: 48px;
+            --space-64: 64px;
 
-    canvas {
-      position: absolute;
-      top: 0;
-      left: 0;
-      width: 100%;
-      height: 100%;
-      z-index: 1;
-      display: block;
-    }
+            --bg-primary: #0B1120;
+            --bg-secondary: #131B2E;
+            --bg-card: #1E293B;
+            --bg-card-hover: #26334D;
 
-    .logo-container {
-      position: relative;
-      z-index: 2;
-      width: 100%;
-      height: 100%;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      pointer-events: none;
-    }
+            --text-primary: #F8FAFC;
+            --text-secondary: #CBD5E1;
+            --text-muted: #94A3B8;
 
-    .logo {
-      font-size: clamp(3rem, 12vw, 8rem);
-      letter-spacing: -0.03em;
-      line-height: 1;
-      text-align: center;
-      user-select: none;
-      transform: skewX(-4deg);
-      display: flex;
-      align-items: baseline;
-    }
+            --accent-orange: #F97316;
+            --accent-orange-hover: #EA580C;
 
-    .day { 
-      color: #F97316;
-      text-shadow: 0 0 20px rgba(249, 115, 22, 0.2);
-    }
+            --slider-track: rgba(255, 255, 255, 0.15);
 
-    .dotme { 
-      color: #64748B; 
-      font-weight: 300; 
-      font-size: 0.55em; 
-      display: inline-block;
-      margin-left: 0.05em;
+            --border-color: rgba(255, 255, 255, 0.12);
+            --border-color-hover: rgba(249, 115, 22, 0.5);
+
+            --radius-card: 16px;
+            --radius-button: 12px;
+            --radius-pill: 9999px;
+
+            --glass-blur: blur(20px);
+            --glass-bg: rgba(11, 17, 32, 0.85);
+
+            --touch-min: 44px;
+            --touch-ideal: 48px;
+
+            --font-system: 'Outfit', -apple-system, BlinkMacSystemFont, sans-serif;
+            --font-mono: 'Fira Code', monospace;
+
+            --fs-h1: 28px;
+            --lh-h1: 34px;
+            --fs-h2: 22px;
+            --lh-h2: 28px;
+            --fs-body: 17px;
+            --lh-body: 24px;
+            --fs-caption: 13px;
+            --lh-caption: 18px;
+            --fs-button: 16px;
+        }
+
+        [data-theme="light"] {
+            --bg-primary: #F1F5F9;
+            --bg-secondary: #E2E8F0;
+            --bg-card: #FFFFFF;
+            --bg-card-hover: #F8FAFC;
+
+            --text-primary: #0F172A;
+            --text-secondary: #334155;
+            --text-muted: #64748B;
+
+            --slider-track: rgba(0, 0, 0, 0.12);
+
+            --border-color: rgba(0, 0, 0, 0.1);
+            --border-color-hover: rgba(249, 115, 22, 0.5);
+
+            --glass-bg: rgba(241, 245, 249, 0.85);
+        }
+
+        *, *::before, *::after {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            -webkit-text-size-adjust: 100%;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: var(--font-system);
+            font-size: var(--fs-body);
+            line-height: var(--lh-body);
+            color: var(--text-primary);
+            background: var(--bg-primary);
+            min-height: 100vh;
+            min-height: 100dvh;
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+            position: relative;
+            transition: background-color 0.3s ease, color 0.3s ease;
+        }
+
+        #radarCanvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        .main-wrapper {
+            position: relative;
+            z-index: 1;
+        }
+
+        .header {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            background: var(--glass-bg);
+            backdrop-filter: var(--glass-blur);
+            -webkit-backdrop-filter: var(--glass-blur);
+            border-bottom: 1px solid var(--border-color);
+            padding: var(--space-12) var(--space-16);
+            transition: background 0.3s, border-color 0.3s;
+        }
+
+        .header-inner {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .logo {
+            font-size: 24px;
+            font-weight: 700;
+            letter-spacing: -0.03em;
+            color: var(--text-primary);
+            display: flex;
+            align-items: baseline;
+            text-decoration: none;
+            transform: skewX(-4deg);
+            user-select: none;
+        }
+        .logo .day { color: var(--accent-orange); }
+        .logo .dotme {
+            color: var(--text-secondary);
+            font-weight: 300;
+            font-size: 0.55em;
+            margin-left: 0.05em;
+        }
+
+        .theme-toggle {
+            background: transparent;
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-pill);
+            padding: 6px 14px;
+            color: var(--text-primary);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 13px;
+            font-weight: 500;
+            font-family: var(--font-system);
+            transition: all 0.2s ease;
+        }
+        .theme-toggle:hover {
+            border-color: var(--accent-orange);
+            color: var(--accent-orange);
+        }
+        .theme-icon-svg {
+            width: 18px;
+            height: 18px;
+            display: block;
+            flex-shrink: 0;
+        }
+
+        .hero {
+            max-width: 680px;
+            margin: 0 auto;
+            padding: var(--space-48) var(--space-16) var(--space-32);
+            text-align: center;
+        }
+
+        .hero h1 {
+            font-size: var(--fs-h1);
+            font-weight: 700;
+            line-height: var(--lh-h1);
+            letter-spacing: -0.02em;
+            margin-bottom: var(--space-8);
+        }
+        .hero h1 .highlight { color: var(--accent-orange); }
+
+        .hero p {
+            font-size: var(--fs-body);
+            color: var(--text-secondary);
+            margin-bottom: var(--space-32);
+        }
+
+        .search-panel {
+            background: var(--glass-bg);
+            backdrop-filter: var(--glass-blur);
+            -webkit-backdrop-filter: var(--glass-blur);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-card);
+            padding: var(--space-24);
+            display: flex;
+            flex-direction: column;
+            gap: var(--space-20);
+            text-align: left;
+            transition: background 0.3s, border-color 0.3s;
+        }
+
+        .form-group {
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            gap: var(--space-8);
+        }
+
+        .label-with-icon {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: var(--fs-caption);
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            color: var(--text-muted);
+        }
+
+        .label-icon {
+            width: 16px;
+            height: 16px;
+            stroke: var(--text-muted);
+            flex-shrink: 0;
+        }
+
+        .origin-input {
+            width: 100%;
+            min-height: var(--touch-ideal);
+            background: var(--bg-primary);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-button);
+            padding: 0 var(--space-16);
+            color: var(--text-primary);
+            font-family: var(--font-system);
+            font-size: 16px;
+            font-weight: 500;
+            outline: none;
+            transition: border-color 0.2s, background-color 0.3s;
+        }
+        .origin-input:focus { border-color: var(--accent-orange); }
+        .origin-input::placeholder { color: var(--text-muted); font-weight: 400; }
+
+        .autocomplete-dropdown {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            right: 0;
+            z-index: 50;
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-button);
+            margin-top: 4px;
+            max-height: 200px;
+            overflow-y: auto;
+            display: none;
+        }
+        .autocomplete-dropdown.active { display: block; }
+        .autocomplete-item {
+            padding: 10px 16px;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--border-color);
+            transition: background 0.15s;
+        }
+        .autocomplete-item:last-child { border-bottom: none; }
+        .autocomplete-item:hover { background: var(--bg-card-hover); }
+        .autocomplete-item .city-name { font-size: 15px; color: var(--text-primary); font-weight: 500; }
+        .autocomplete-item .iata-code {
+            font-family: var(--font-mono);
+            font-size: 13px;
+            color: var(--accent-orange);
+            font-weight: 600;
+            background: rgba(249, 115, 22, 0.1);
+            padding: 2px 6px;
+            border-radius: 4px;
+        }
+
+        .price-display {
+            font-family: var(--font-mono);
+            font-size: 28px;
+            font-weight: 700;
+            color: var(--accent-orange);
+            letter-spacing: -0.01em;
+            display: flex;
+            align-items: baseline;
+            gap: 6px;
+        }
+        .price-display span {
+            font-size: var(--fs-body);
+            font-weight: 500;
+            color: var(--text-secondary);
+            font-family: var(--font-system);
+        }
+
+        .slider-container {
+            position: relative;
+            width: 100%;
+            padding: 8px 0;
+        }
+
+        .price-slider {
+            --slider-pct: 28%;
+            width: 100%;
+            height: 8px;
+            border-radius: 4px;
+            background: linear-gradient(
+                to right,
+                var(--accent-orange) 0%,
+                var(--accent-orange) var(--slider-pct),
+                var(--slider-track) var(--slider-pct),
+                var(--slider-track) 100%
+            );
+            outline: none;
+            -webkit-appearance: none;
+            appearance: none;
+            touch-action: none;
+            cursor: pointer;
+            margin: 0;
+            border: none;
+            box-shadow: none;
+            transition: background 0.1s ease;
+        }
+
+        .price-slider::-webkit-slider-runnable-track {
+            width: 100%;
+            height: 8px;
+            background: transparent;
+            border-radius: 4px;
+            border: none;
+            box-shadow: none;
+        }
+
+        .price-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 26px;
+            height: 26px;
+            border-radius: 50%;
+            background: var(--accent-orange);
+            cursor: grab;
+            margin-top: -9px;
+            border: 3px solid var(--bg-card);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+            transition: transform 0.12s ease;
+        }
+        .price-slider:active::-webkit-slider-thumb {
+            cursor: grabbing;
+            transform: scale(1.12);
+        }
+        .price-slider::-webkit-slider-thumb:hover { transform: scale(1.15); }
+
+        .price-slider::-moz-range-track {
+            width: 100%;
+            height: 8px;
+            background: transparent;
+            border-radius: 4px;
+            border: none;
+            box-shadow: none;
+        }
+
+        .price-slider::-moz-range-thumb {
+            width: 26px;
+            height: 26px;
+            border: 3px solid var(--bg-card);
+            border-radius: 50%;
+            background: var(--accent-orange);
+            cursor: grab;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+            transition: transform 0.12s ease;
+        }
+        .price-slider:active::-moz-range-thumb {
+            cursor: grabbing;
+            transform: scale(1.12);
+        }
+        .price-slider::-moz-range-thumb:hover { transform: scale(1.15); }
+
+        .slider-labels {
+            display: flex;
+            justify-content: space-between;
+            margin-top: var(--space-8);
+            font-family: var(--font-mono);
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--text-secondary);
+        }
+
+        .cta-button {
+            width: 100%;
+            min-height: var(--touch-ideal);
+            padding: 0 var(--space-24);
+            background: var(--accent-orange);
+            border: none;
+            border-radius: var(--radius-pill);
+            color: #FFFFFF;
+            font-family: var(--font-system);
+            font-size: var(--fs-button);
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s ease, transform 0.1s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: var(--space-8);
+        }
+        .cta-button:hover { background: var(--accent-orange-hover); }
+        .cta-button:active { transform: scale(0.98); }
+
+        .spinner {
+            width: 40px;
+            height: 12px;
+            position: relative;
+            display: inline-block;
+        }
+
+        .spinner::before,
+        .spinner::after {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: var(--accent-orange);
+            animation: chase 1.2s ease-in-out infinite;
+        }
+
+        .spinner::after {
+            animation-delay: -0.6s;
+            background: var(--text-primary);
+            opacity: 0.6;
+        }
+
+        @keyframes chase {
+            0%, 100% { transform: translateX(0); }
+            50% { transform: translateX(28px); }
+        }
+
+        .results-section {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 var(--space-16) var(--space-64);
+        }
+
+        .results-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: var(--space-8);
+            margin-bottom: var(--space-20);
+        }
+        .results-header h2 { font-size: var(--fs-h2); font-weight: 600; color: var(--text-primary); }
+        .results-header .date-info {
+            font-family: var(--font-mono);
+            font-size: var(--fs-caption);
+            color: var(--text-muted);
+        }
+
+        .cards-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: var(--space-16);
+        }
+        @media (min-width: 640px) { .cards-grid { grid-template-columns: repeat(2, 1fr); gap: var(--space-20); } }
+        @media (min-width: 1024px) { .cards-grid { grid-template-columns: repeat(3, 1fr); gap: var(--space-20); } }
+
+        .flight-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-card);
+            padding: var(--space-20);
+            transition: all 0.25s ease;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            gap: var(--space-12);
+        }
+        .flight-card:hover {
+            background: var(--bg-card-hover);
+            border-color: var(--border-color-hover);
+            transform: translateY(-4px);
+        }
+
+        .hot-deal {
+            position: absolute;
+            top: var(--space-16);
+            right: var(--space-16);
+            background: var(--accent-orange);
+            color: #FFFFFF;
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            padding: 4px 10px;
+            border-radius: var(--radius-pill);
+            line-height: 1;
+        }
+
+        .card-top {
+            display: flex;
+            align-items: center;
+            justify-content: flex-start;
+            gap: var(--space-16);
+        }
+
+        .destination-code {
+            font-family: var(--font-mono);
+            font-size: 32px;
+            font-weight: 700;
+            color: var(--text-primary);
+            line-height: 1;
+        }
+
+        .destination-info {
+            display: flex;
+            flex-direction: column;
+            text-align: left;
+        }
+        .destination-city { font-size: 16px; font-weight: 600; color: var(--text-primary); }
+        .destination-country { font-size: var(--fs-caption); color: var(--text-muted); text-transform: uppercase; }
+
+        .card-timings {
+            display: flex;
+            flex-direction: column;
+            gap: var(--space-8);
+            padding: var(--space-12) var(--space-16);
+            background: var(--bg-secondary);
+            border-radius: var(--radius-button);
+        }
+        .timing-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: var(--fs-caption);
+        }
+        .timing-label { color: var(--text-muted); font-weight: 500; text-transform: uppercase; font-size: 11px; }
+        .timing-value { font-family: var(--font-mono); color: var(--text-secondary); font-weight: 500; }
+
+        .card-bottom {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .airline-name { font-size: var(--fs-caption); color: var(--text-secondary); font-weight: 500; }
+        .price-tag {
+            font-family: var(--font-mono);
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--accent-orange);
+            display: flex;
+            align-items: baseline;
+            gap: 4px;
+        }
+        .price-tag .roundtrip { font-size: 12px; color: var(--text-muted); font-family: var(--font-system); font-weight: 400; }
+
+        .book-button {
+            width: 100%;
+            min-height: var(--touch-min);
+            background: transparent;
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-pill);
+            color: var(--text-primary);
+            font-size: var(--fs-button);
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            text-decoration: none;
+        }
+        .book-button:hover {
+            background: var(--accent-orange);
+            color: #FFFFFF;
+            border-color: var(--accent-orange);
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: var(--space-48) var(--space-24);
+            grid-column: 1 / -1;
+        }
+        .empty-state h3 { font-size: var(--fs-h2); font-weight: 600; margin-bottom: var(--space-8); }
+        .empty-state p { font-size: var(--fs-body); color: var(--text-secondary); }
+
+        .footer {
+            text-align: center;
+            padding: var(--space-24) var(--space-16);
+            color: var(--text-muted);
+            font-size: var(--fs-caption);
+            border-top: 1px solid var(--border-color);
+            background: var(--bg-primary);
+            transition: background 0.3s, border-color 0.3s;
+        }
+        .footer a { color: var(--text-secondary); text-decoration: none; }
+        .footer a:hover { color: var(--accent-orange); }
+    </style>
+    <meta name="description" content="Find cheap round-trip European weekend flights for Friday — Sunday. Compare routes, filter by budget, and jump straight to booking." />
+    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
+    <meta name="googlebot" content="index, follow" />
+    <meta name="author" content="Flyday.me" />
+    <meta name="application-name" content="Flyday.me" />
+    <meta name="apple-mobile-web-app-title" content="Flyday.me" />
+    <link rel="canonical" href="https://flyday.me/" />
+
+    <!-- Open Graph -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Flyday.me" />
+    <meta property="og:url" content="https://flyday.me/" />
+    <meta property="og:title" content="Flyday.me — Weekend Escape" />
+    <meta property="og:description" content="Find cheap round-trip European weekend flights for Friday — Sunday. Compare routes, filter by budget, and jump straight to booking." />
+
+    <!-- Twitter Card -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Flyday.me — Weekend Escape" />
+    <meta name="twitter:description" content="Find cheap round-trip European weekend flights for Friday — Sunday. Compare routes, filter by budget, and jump straight to booking." />
+
+    <!-- Structured Data (JSON-LD) -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "WebSite",
+          "@id": "https://flyday.me/#website",
+          "url": "https://flyday.me/",
+          "name": "Flyday.me",
+          "description": "European weekend round-trip flight finder for Friday to Sunday escapes.",
+          "inLanguage": ["en", "de", "fr", "es", "it", "pl"]
+        },
+        {
+          "@type": "WebApplication",
+          "@id": "https://flyday.me/#webapp",
+          "name": "Flyday.me — Weekend Escape",
+          "url": "https://flyday.me/",
+          "applicationCategory": "TravelApplication",
+          "operatingSystem": "All",
+          "browserRequirements": "Requires JavaScript. HTML5.",
+          "offers": {
+            "@type": "Offer",
+            "price": "0",
+            "priceCurrency": "EUR"
+          }
+        }
+      ]
     }
-  </style>
+    </script>
 </head>
 <body>
 
-  <canvas id="radarCanvas"></canvas>
+    <canvas id="radarCanvas"></canvas>
 
-  <div class="logo-container">
-    <div class="logo">
-      fly<span class="day">day</span><span class="dotme">.me</span>
+    <div class="main-wrapper">
+        <header class="header">
+            <div class="header-inner">
+                <a href="#" class="logo" aria-label="Flyday.me home">
+                    fly<span class="day">day</span><span class="dotme">.me</span>
+                </a>
+                <div class="header-actions">
+                    <button class="theme-toggle" id="themeToggleBtn">
+                        <span id="themeIcon">
+                            <svg class="theme-icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <circle cx="12" cy="12" r="4"></circle>
+                                <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M18.66 4.93l-1.41 1.41"></path>
+                            </svg>
+                        </span>
+                        <span id="themeText">Light</span>
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <main class="main-content">
+        <section class="hero">
+            <h1 id="heroTitle">Escape <span class="highlight">This Weekend</span></h1>
+            <p id="heroSub">Find the cheapest round-trip flights from your city for Friday &mdash; Sunday</p>
+
+            <div class="search-panel">
+                <div class="form-group">
+                    <label for="originInput" class="label-with-icon" id="labelOrigin">
+                        <svg class="label-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.7 5.2c.3.4.8.5 1.3.3l.5-.3c.4-.2.6-.6.5-1.1z"/>
+                        </svg>
+                        Departure City
+                    </label>
+                    <input type="text"
+                           id="originInput"
+                           class="origin-input"
+                           placeholder="Type city (e.g. Berlin, London)"
+                           value="London (LON)"
+                           autocomplete="off"
+                           spellcheck="false" />
+                    <div class="autocomplete-dropdown" id="autocompleteDropdown"></div>
+                </div>
+
+                <div class="form-group">
+                    <label for="priceSlider" class="label-with-icon" id="labelBudget">
+                        <svg class="label-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <rect width="20" height="12" x="2" y="6" rx="2"/>
+                            <circle cx="12" cy="12" r="2"/>
+                            <path d="M6 12h.01M18 12h.01"/>
+                        </svg>
+                        Maximum Budget
+                    </label>
+                    <div class="price-display" id="priceDisplay">€180 <span id="roundTripText">round-trip</span></div>
+                    <div class="slider-container">
+                        <input type="range"
+                               class="price-slider"
+                               id="priceSlider"
+                               min="50"
+                               max="300"
+                               step="10"
+                               value="180"
+                               aria-label="Maximum budget" />
+                        <div class="slider-labels">
+                            <span>€50</span>
+                            <span>€300</span>
+                        </div>
+                    </div>
+                </div>
+
+                <button class="cta-button" id="searchBtn">
+                    <span id="searchBtnText">Find Weekend Escapes</span>
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M5 12h14M12 5l7 7-7 7"/>
+                    </svg>
+                </button>
+            </div>
+        </section>
+
+        <section class="results-section">
+            <div class="results-header">
+                <h2 id="resultsTitle">Weekend Escapes</h2>
+                <div class="date-info" id="dateInfo">LON</div>
+            </div>
+
+            <div class="cards-grid" id="cardsGrid"></div>
+        </section>
+        </main>
+
+        <footer class="footer">
+            Flyday.me &middot; European Weekend Flight Finder
+            <span style="margin: 0 8px;">&middot;</span>
+            <a href="privacy.html">Privacy</a>
+            <span style="margin: 0 8px;">&middot;</span>
+            <a href="terms.html">Terms</a>
+        </footer>
     </div>
-  </div>
 
-  <script>
-    const canvas = document.getElementById('radarCanvas');
-    const ctx = canvas.getContext('2d');
+    <script>
+        (function() {
+            const canvas = document.getElementById('radarCanvas');
+            const ctx = canvas.getContext('2d');
 
-    let width = canvas.width = window.innerWidth;
-    let height = canvas.height = window.innerHeight;
+            let width = canvas.width = window.innerWidth;
+            let height = canvas.height = window.innerHeight;
 
-    window.addEventListener('resize', () => {
-      width = canvas.width = window.innerWidth;
-      height = canvas.height = window.innerHeight;
-    });
+            window.addEventListener('resize', () => {
+                width = canvas.width = window.innerWidth;
+                height = canvas.height = window.innerHeight;
+            });
 
-    const planeImage = new Image();
-    planeImage.src = 'plane.svg';
+            const planeDark = new Image();
+            planeDark.src = 'plane.svg';
 
-    class Plane {
-      constructor(altitudeLevel) {
-        this.altitude = altitudeLevel; 
-        this.angle = Math.random() * Math.PI * 2; 
+            const planeLight = new Image();
+            planeLight.src = 'plane_black.svg';
 
-        this.speed = 0.5 + this.altitude * 0.4;
-        this.size = 14 + this.altitude * 4; 
-        
-        this.opacity = 0.3 + (this.altitude / 3) * 0.5;
-        this.isWhite = Math.random() > 0.3;
+            class Plane {
+                constructor(altitudeLevel) {
+                    this.altitude = altitudeLevel;
+                    this.angle = Math.random() * Math.PI * 2;
+                    this.speed = 0.5 + this.altitude * 0.4;
+                    this.size = 14 + this.altitude * 4;
+                    this.opacity = 0.2 + (this.altitude / 3) * 0.3;
 
-        this.x = Math.random() * width;
-        this.y = Math.random() * height;
-      }
+                    this.x = Math.random() * width;
+                    this.y = Math.random() * height;
+                }
 
-      update() {
-        this.x += Math.cos(this.angle) * this.speed;
-        this.y += Math.sin(this.angle) * this.speed;
+                update() {
+                    this.x += Math.cos(this.angle) * this.speed;
+                    this.y += Math.sin(this.angle) * this.speed;
 
-        const buffer = 60;
-        if (this.x < -buffer) this.x = width + buffer;
-        if (this.x > width + buffer) this.x = -buffer;
-        if (this.y < -buffer) this.y = height + buffer;
-        if (this.y > height + buffer) this.y = -buffer;
-      }
+                    const buffer = 60;
+                    if (this.x < -buffer) this.x = width + buffer;
+                    if (this.x > width + buffer) this.x = -buffer;
+                    if (this.y < -buffer) this.y = height + buffer;
+                    if (this.y > height + buffer) this.y = -buffer;
+                }
 
-      draw() {
-        ctx.save();
-        ctx.translate(this.x, this.y);
-        ctx.rotate(this.angle + Math.PI / 2);
+                draw() {
+                    const isLight = document.documentElement.getAttribute('data-theme') === 'light';
+                    const img = isLight ? planeLight : planeDark;
 
-        ctx.globalAlpha = this.opacity;
+                    if (!img.complete || img.naturalWidth === 0) return;
 
-        if (!this.isWhite) {
-          ctx.filter = 'brightness(0.2)';
-        }
+                    ctx.save();
+                    ctx.translate(this.x, this.y);
+                    ctx.rotate(this.angle + Math.PI / 2);
 
-        ctx.drawImage(
-          planeImage,
-          -this.size / 2,
-          -this.size / 2,
-          this.size,
-          this.size
-        );
+                    ctx.globalAlpha = this.opacity;
+                    ctx.drawImage(
+                        img,
+                        -this.size / 2,
+                        -this.size / 2,
+                        this.size,
+                        this.size
+                    );
 
-        ctx.restore();
-      }
-    }
+                    ctx.restore();
+                }
+            }
 
-    const planes = [];
-    const TOTAL_PLANES = 10;
+            const planes = [];
+            const TOTAL_PLANES = 10;
+            let started = false;
 
-    planeImage.onload = () => {
-      for (let i = 0; i < TOTAL_PLANES; i++) {
-        const altitude = (i % 3) + 1;
-        planes.push(new Plane(altitude));
-      }
+            function startAnimation() {
+                if (started) return;
+                started = true;
+                for (let i = 0; i < TOTAL_PLANES; i++) {
+                    const altitude = (i % 3) + 1;
+                    planes.push(new Plane(altitude));
+                }
+                planes.sort((a, b) => a.altitude - b.altitude);
+                animate();
+            }
 
-      planes.sort((a, b) => a.altitude - b.altitude);
-      animate();
-    };
+            function checkImagesReady() {
+                if ((planeDark.complete && planeDark.naturalWidth > 0) ||
+                    (planeLight.complete && planeLight.naturalWidth > 0)) {
+                    startAnimation();
+                }
+            }
 
-    function animate() {
-      ctx.clearRect(0, 0, width, height);
+            planeDark.addEventListener('load', checkImagesReady);
+            planeLight.addEventListener('load', checkImagesReady);
+            planeDark.addEventListener('error', startAnimation);
+            planeLight.addEventListener('error', startAnimation);
+            checkImagesReady();
+            setTimeout(startAnimation, 500);
 
-      planes.forEach(plane => {
-        plane.update();
-        plane.draw();
-      });
+            function animate() {
+                ctx.clearRect(0, 0, width, height);
+                planes.forEach(plane => {
+                    plane.update();
+                    plane.draw();
+                });
+                requestAnimationFrame(animate);
+            }
+        })();
+    </script>
 
-      requestAnimationFrame(animate);
-    }
-  </script>
+    <script>
+        (function() {
+            'use strict';
 
+            // Партнерський маркер Travelpayouts
+            const AFFILIATE_MARKER = '773181';
+
+            // Опціонально: URL твого Cloudflare Worker або проксі для Travelpayouts Aviasales Data API
+            // Якщо залишити порожнім '', сайт без помилок покаже перевірений каталог реальних європейських напрямків
+            // і підставить реальні дати найближчого вікенду та твій маркер 773181 у пошук Aviasales.
+            const LIVE_API_PROXY_URL = '';
+
+            const themeToggleBtn = document.getElementById('themeToggleBtn');
+            const themeIcon = document.getElementById('themeIcon');
+            const themeText = document.getElementById('themeText');
+
+            const sunSvg = `
+            <svg class="theme-icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="4"></circle>
+                <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M18.66 4.93l-1.41 1.41"></path>
+            </svg>`;
+
+            const moonSvg = `
+            <svg class="theme-icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path>
+            </svg>`;
+
+            function setTheme(theme) {
+                if (theme === 'light') {
+                    document.documentElement.setAttribute('data-theme', 'light');
+                    themeIcon.innerHTML = moonSvg;
+                    themeText.textContent = 'Dark';
+                } else {
+                    document.documentElement.removeAttribute('data-theme');
+                    themeIcon.innerHTML = sunSvg;
+                    themeText.textContent = 'Light';
+                }
+            }
+
+            themeToggleBtn.addEventListener('click', () => {
+                const currentTheme = document.documentElement.getAttribute('data-theme');
+                setTheme(currentTheme === 'light' ? 'dark' : 'light');
+            });
+
+            function formatAviasalesDate(d) {
+                const dd = String(d.getDate()).padStart(2, '0');
+                const mm = String(d.getMonth() + 1).padStart(2, '0');
+                return `${dd}${mm}`;
+            }
+
+            function getNextWeekendDates() {
+                const now = new Date();
+                const day = now.getDay(); // 0 = Sun, 5 = Fri, 6 = Sat
+                let daysUntilFriday = (5 - day + 7) % 7;
+                if (daysUntilFriday === 0 && now.getHours() >= 14) {
+                    daysUntilFriday = 7;
+                }
+                const friday = new Date(now);
+                friday.setDate(now.getDate() + daysUntilFriday);
+
+                const sunday = new Date(friday);
+                sunday.setDate(friday.getDate() + 2);
+
+                const fmt = (d) => d.toISOString().slice(0, 10);
+                return {
+                    fridayStr: fmt(friday),
+                    sundayStr: fmt(sunday),
+                    depDate: formatAviasalesDate(friday),
+                    retDate: formatAviasalesDate(sunday)
+                };
+            }
+
+            const weekend = getNextWeekendDates();
+
+            const i18n = {
+                en: {
+                    titleHighlight: "This Weekend",
+                    heroTitle: "Escape ",
+                    heroSub: "Find round-trip flights from your city for Friday — Sunday",
+                    departureCity: "Departure City",
+                    placeholderCity: "Type city (e.g. Berlin, London)",
+                    maxBudget: "Maximum Budget",
+                    upTo: "up to",
+                    roundTrip: "round-trip",
+                    findBtn: "Find Weekend Escapes",
+                    resultsTitle: "Weekend Escapes",
+                    outbound: "Outbound",
+                    return: "Return",
+                    bookBtn: "Search & Book →",
+                    hotDeal: "Hot Deal",
+                    noFlights: "No flights found",
+                    noFlightsDesc: "Try increasing your maximum budget or picking another departure city."
+                },
+                de: {
+                    titleHighlight: "dieses Wochenende",
+                    heroTitle: "Entfliehe ",
+                    heroSub: "Finde Hin- und Rückflüge von deiner Stadt für Freitag — Sonntag",
+                    departureCity: "Abflugort",
+                    placeholderCity: "Stadt eingeben (z.B. Berlin, München)",
+                    maxBudget: "Maximales Budget",
+                    upTo: "bis",
+                    roundTrip: "Hin- und Rückflug",
+                    findBtn: "Wochenendtrips finden",
+                    resultsTitle: "Wochenendtrips",
+                    outbound: "Hinflug",
+                    return: "Rückflug",
+                    bookBtn: "Flug suchen →",
+                    hotDeal: "Top Angebot",
+                    noFlights: "Keine Flüge gefunden",
+                    noFlightsDesc: "Erhöhe das maximale Budget oder wähle einen anderen Abflugort."
+                },
+                fr: {
+                    titleHighlight: "ce week-end",
+                    heroTitle: "Échappez-vous ",
+                    heroSub: "Trouvez des vols aller-retour depuis votre ville du vendredi au dimanche",
+                    departureCity: "Ville de départ",
+                    placeholderCity: "Entrez une ville (ex. Paris, Lyon)",
+                    maxBudget: "Budget maximum",
+                    upTo: "jusqu’à",
+                    roundTrip: "aller-retour",
+                    findBtn: "Trouver des séjours",
+                    resultsTitle: "Offres du week-end",
+                    outbound: "Aller",
+                    return: "Retour",
+                    bookBtn: "Voir les vols →",
+                    hotDeal: "Super Offre",
+                    noFlights: "Aucun vol trouvé",
+                    noFlightsDesc: "Augmentez votre budget ou choisissez une autre ville de départ."
+                },
+                es: {
+                    titleHighlight: "este fin de semana",
+                    heroTitle: "Escápate ",
+                    heroSub: "Encuentra vuelos de ida y vuelta desde tu ciudad de viernes a domingo",
+                    departureCity: "Ciudad de salida",
+                    placeholderCity: "Escribe una ciudad (ej. Madrid, Barcelona)",
+                    maxBudget: "Presupuesto máximo",
+                    upTo: "hasta",
+                    roundTrip: "ida y vuelta",
+                    findBtn: "Buscar escapadas",
+                    resultsTitle: "Escapadas de fin de semana",
+                    outbound: "Ida",
+                    return: "Vuelta",
+                    bookBtn: "Ver vuelos →",
+                    hotDeal: "Chollo",
+                    noFlights: "No se encontraron vuelos",
+                    noFlightsDesc: "Sube el presupuesto máximo o cambia la ciudad de salida."
+                },
+                it: {
+                    titleHighlight: "questo weekend",
+                    heroTitle: "Fuggi ",
+                    heroSub: "Trova voli di andata e ritorno dalla tua città da venerdì a domenica",
+                    departureCity: "Città di partenza",
+                    placeholderCity: "Inserisci città (es. Roma, Milano)",
+                    maxBudget: "Budget massimo",
+                    upTo: "fino a",
+                    roundTrip: "andata e ritorno",
+                    findBtn: "Trova offerte weekend",
+                    resultsTitle: "Fughe del weekend",
+                    outbound: "Andata",
+                    return: "Ritorno",
+                    bookBtn: "Cerca voli →",
+                    hotDeal: "Offerta Top",
+                    noFlights: "Nessun volo trovato",
+                    noFlightsDesc: "Aumenta il budget massimo o cambia città di partenza."
+                },
+                pl: {
+                    titleHighlight: "w ten weekend",
+                    heroTitle: "Wyleć ",
+                    heroSub: "Znajdź loty w obie strony z Twojego miasta od piątku do niedzieli",
+                    departureCity: "Miasto wylotu",
+                    placeholderCity: "Wpisz miasto (np. Warszawa, Kraków)",
+                    maxBudget: "Maksymalny budżet",
+                    upTo: "do",
+                    roundTrip: "w obie strony",
+                    findBtn: "Szukaj wyjazdów",
+                    resultsTitle: "Oferty na weekend",
+                    outbound: "Wylot",
+                    return: "Powrót",
+                    bookBtn: "Szukaj lotu →",
+                    hotDeal: "Gorąca oferta",
+                    noFlights: "Nie znaleziono lotów",
+                    noFlightsDesc: "Zwiększ maksymalny budżet lub wybierz inne miasto wylotu."
+                }
+            };
+
+            const userLang = (navigator.language || navigator.userLanguage || 'en').slice(0, 2).toLowerCase();
+            const lang = i18n[userLang] ? userLang : 'en';
+            const t = i18n[lang];
+
+            document.getElementById('heroTitle').innerHTML = `${t.heroTitle}<span class="highlight">${t.titleHighlight}</span>`;
+            document.getElementById('heroSub').textContent = t.heroSub;
+
+            const labelOrigin = document.getElementById('labelOrigin');
+            labelOrigin.childNodes[2].textContent = ` ${t.departureCity}`;
+
+            const labelBudget = document.getElementById('labelBudget');
+            labelBudget.childNodes[2].textContent = ` ${t.maxBudget}`;
+
+            const originInput = document.getElementById('originInput');
+            originInput.placeholder = t.placeholderCity;
+
+            document.getElementById('searchBtnText').textContent = t.findBtn;
+
+            const airportsDatabase = [
+                // Germany
+                { city: 'Berlin', country: 'Germany', name: 'Brandenburg', code: 'BER' },
+                { city: 'Frankfurt', country: 'Germany', name: 'Frankfurt Airport', code: 'FRA' },
+                { city: 'Munich', country: 'Germany', name: 'Franz Josef Strauss', code: 'MUC' },
+                { city: 'Hamburg', country: 'Germany', name: 'Hamburg Airport', code: 'HAM' },
+                { city: 'Düsseldorf', country: 'Germany', name: 'Düsseldorf Airport', code: 'DUS' },
+                { city: 'Cologne', country: 'Germany', name: 'Cologne Bonn', code: 'CGN' },
+                { city: 'Stuttgart', country: 'Germany', name: 'Stuttgart Airport', code: 'STR' },
+                { city: 'Hanover', country: 'Germany', name: 'Hannover Airport', code: 'HAJ' },
+                { city: 'Nuremberg', country: 'Germany', name: 'Nuremberg Airport', code: 'NUE' },
+                { city: 'Leipzig', country: 'Germany', name: 'Leipzig/Halle', code: 'LEJ' },
+                { city: 'Dortmund', country: 'Germany', name: 'Dortmund Airport', code: 'DTM' },
+                { city: 'Memmingen', country: 'Germany', name: 'Allgäu Airport', code: 'FMM' },
+                { city: 'Bremen', country: 'Germany', name: 'Bremen Airport', code: 'BRE' },
+                { city: 'Karlsruhe / Baden-Baden', country: 'Germany', name: 'Baden Airpark', code: 'FKB' },
+
+                // United Kingdom & Ireland
+                { city: 'London', country: 'United Kingdom', name: 'All Airports', code: 'LON' },
+                { city: 'London Heathrow', country: 'United Kingdom', name: 'Heathrow', code: 'LHR' },
+                { city: 'London Gatwick', country: 'United Kingdom', name: 'Gatwick', code: 'LGW' },
+                { city: 'London Stansted', country: 'United Kingdom', name: 'Stansted', code: 'STN' },
+                { city: 'London Luton', country: 'United Kingdom', name: 'Luton', code: 'LTN' },
+                { city: 'Manchester', country: 'United Kingdom', name: 'Manchester Airport', code: 'MAN' },
+                { city: 'Edinburgh', country: 'United Kingdom', name: 'Edinburgh Airport', code: 'EDI' },
+                { city: 'Birmingham', country: 'United Kingdom', name: 'Birmingham Airport', code: 'BHX' },
+                { city: 'Bristol', country: 'United Kingdom', name: 'Bristol Airport', code: 'BRS' },
+                { city: 'Glasgow', country: 'United Kingdom', name: 'Glasgow Airport', code: 'GLA' },
+                { city: 'Dublin', country: 'Ireland', name: 'Dublin Airport', code: 'DUB' },
+
+                // France & Benelux & Switzerland
+                { city: 'Paris', country: 'France', name: 'Charles de Gaulle & Orly', code: 'PAR' },
+                { city: 'Paris Charles de Gaulle', country: 'France', name: 'Roissy', code: 'CDG' },
+                { city: 'Paris Orly', country: 'France', name: 'Orly', code: 'ORY' },
+                { city: 'Nice', country: 'France', name: 'Côte d’Azur', code: 'NCE' },
+                { city: 'Lyon', country: 'France', name: 'Saint-Exupéry', code: 'LYS' },
+                { city: 'Marseille', country: 'France', name: 'Provence', code: 'MRS' },
+                { city: 'Toulouse', country: 'France', name: 'Blagnac', code: 'TLS' },
+                { city: 'Amsterdam', country: 'Netherlands', name: 'Schiphol', code: 'AMS' },
+                { city: 'Eindhoven', country: 'Netherlands', name: 'Eindhoven Airport', code: 'EIN' },
+                { city: 'Rotterdam', country: 'Netherlands', name: 'Rotterdam The Hague', code: 'RTM' },
+                { city: 'Brussels', country: 'Belgium', name: 'Brussels Airport', code: 'BRU' },
+                { city: 'Charleroi', country: 'Belgium', name: 'Brussels South', code: 'CRL' },
+                { city: 'Zurich', country: 'Switzerland', name: 'Zurich Airport', code: 'ZRH' },
+                { city: 'Geneva', country: 'Switzerland', name: 'Geneva Cointrin', code: 'GVA' },
+                { city: 'Basel', country: 'Switzerland', name: 'EuroAirport Basel-Mulhouse', code: 'BSL' },
+
+                // Spain & Portugal
+                { city: 'Madrid', country: 'Spain', name: 'Adolfo Suárez Madrid-Barajas', code: 'MAD' },
+                { city: 'Barcelona', country: 'Spain', name: 'El Prat', code: 'BCN' },
+                { city: 'Palma de Mallorca', country: 'Spain', name: 'Palma Airport', code: 'PMI' },
+                { city: 'Malaga', country: 'Spain', name: 'Costa del Sol', code: 'AGP' },
+                { city: 'Alicante', country: 'Spain', name: 'Alicante-Elche', code: 'ALC' },
+                { city: 'Valencia', country: 'Spain', name: 'Valencia Airport', code: 'VLC' },
+                { city: 'Seville', country: 'Spain', name: 'San Pablo', code: 'SVQ' },
+                { city: 'Lisbon', country: 'Portugal', name: 'Humberto Delgado', code: 'LIS' },
+                { city: 'Porto', country: 'Portugal', name: 'Francisco Sá Carneiro', code: 'OPO' },
+                { city: 'Faro', country: 'Portugal', name: 'Algarve Airport', code: 'FAO' },
+
+                // Italy & Greece & Malta & Cyprus
+                { city: 'Rome', country: 'Italy', name: 'Fiumicino & Ciampino', code: 'ROM' },
+                { city: 'Rome Fiumicino', country: 'Italy', name: 'Leonardo da Vinci', code: 'FCO' },
+                { city: 'Milan', country: 'Italy', name: 'Malpensa, Linate & Bergamo', code: 'MIL' },
+                { city: 'Milan Malpensa', country: 'Italy', name: 'Malpensa', code: 'MXP' },
+                { city: 'Bergamo / Milan', country: 'Italy', name: 'Orio al Serio', code: 'BGY' },
+                { city: 'Venice', country: 'Italy', name: 'Marco Polo', code: 'VCE' },
+                { city: 'Naples', country: 'Italy', name: 'Naples International', code: 'NAP' },
+                { city: 'Bologna', country: 'Italy', name: 'Guglielmo Marconi', code: 'BLQ' },
+                { city: 'Catania', country: 'Italy', name: 'Fontanarossa', code: 'CTA' },
+                { city: 'Palermo', country: 'Italy', name: 'Falcone Borsellino', code: 'PMO' },
+                { city: 'Athens', country: 'Greece', name: 'Eleftherios Venizelos', code: 'ATH' },
+                { city: 'Thessaloniki', country: 'Greece', name: 'Macedonia Airport', code: 'SKG' },
+                { city: 'Heraklion', country: 'Greece', name: 'Nikos Kazantzakis (Crete)', code: 'HER' },
+                { city: 'Malta', country: 'Malta', name: 'Malta International', code: 'MLA' },
+                { city: 'Larnaca', country: 'Cyprus', name: 'Larnaca International', code: 'LCA' },
+
+                // Austria, Central & Eastern Europe, Baltics
+                { city: 'Vienna', country: 'Austria', name: 'Schwechat', code: 'VIE' },
+                { city: 'Prague', country: 'Czech Republic', name: 'Václav Havel', code: 'PRG' },
+                { city: 'Warsaw', country: 'Poland', name: 'Chopin Airport', code: 'WAW' },
+                { city: 'Warsaw Modlin', country: 'Poland', name: 'Modlin', code: 'WMI' },
+                { city: 'Krakow', country: 'Poland', name: 'John Paul II', code: 'KRK' },
+                { city: 'Gdansk', country: 'Poland', name: 'Lech Wałęsa', code: 'GDN' },
+                { city: 'Wroclaw', country: 'Poland', name: 'Copernicus Airport', code: 'WRO' },
+                { city: 'Katowice', country: 'Poland', name: 'Pyrzowice', code: 'KTW' },
+                { city: 'Poznan', country: 'Poland', name: 'Ławica', code: 'POZ' },
+                { city: 'Budapest', country: 'Hungary', name: 'Ferenc Liszt', code: 'BUD' },
+                { city: 'Bucharest', country: 'Romania', name: 'Henri Coandă', code: 'OTP' },
+                { city: 'Sofia', country: 'Bulgaria', name: 'Sofia Airport', code: 'SOF' },
+                { city: 'Belgrade', country: 'Serbia', name: 'Nikola Tesla', code: 'BEG' },
+                { city: 'Zagreb', country: 'Croatia', name: 'Franjo Tuđman', code: 'ZAG' },
+                { city: 'Split', country: 'Croatia', name: 'Split Airport', code: 'SPU' },
+                { city: 'Tirana', country: 'Albania', name: 'Nënë Tereza', code: 'TIA' },
+                { city: 'Riga', country: 'Latvia', name: 'Riga International', code: 'RIX' },
+                { city: 'Vilnius', country: 'Lithuania', name: 'Vilnius Airport', code: 'VNO' },
+                { city: 'Tallinn', country: 'Estonia', name: 'Lennart Meri', code: 'TLL' },
+
+                // Nordics & Turkey
+                { city: 'Stockholm', country: 'Sweden', name: 'Arlanda', code: 'ARN' },
+                { city: 'Gothenburg', country: 'Sweden', name: 'Landvetter', code: 'GOT' },
+                { city: 'Copenhagen', country: 'Denmark', name: 'Kastrup', code: 'CPH' },
+                { city: 'Oslo', country: 'Norway', name: 'Gardermoen', code: 'OSL' },
+                { city: 'Helsinki', country: 'Finland', name: 'Vantaa', code: 'HEL' },
+                { city: 'Reykjavik', country: 'Iceland', name: 'Keflavík', code: 'KEF' },
+                { city: 'Istanbul', country: 'Turkey', name: 'Istanbul Airport', code: 'IST' },
+                { city: 'Istanbul Sabiha Gökçen', country: 'Turkey', name: 'Sabiha Gökçen', code: 'SAW' },
+                { city: 'Antalya', country: 'Turkey', name: 'Antalya Airport', code: 'TRY' }
+            ];
+
+            const dropdown = document.getElementById('autocompleteDropdown');
+            const priceSlider = document.getElementById('priceSlider');
+            const priceDisplay = document.getElementById('priceDisplay');
+            const searchBtn = document.getElementById('searchBtn');
+            const resultsTitle = document.getElementById('resultsTitle');
+            const dateInfo = document.getElementById('dateInfo');
+            const cardsGrid = document.getElementById('cardsGrid');
+
+            const state = {
+                selectedCode: 'LON',
+                selectedCity: 'London',
+                maxPrice: 180,
+                loading: false,
+            };
+
+            // Автономний алгоритм генерації реалістичних європейських вікенд-рейсів без зовнішніх токенів і проксі.
+            // Враховує:
+            // 1) тип аеропорту вильоту (великий хаб vs регіональний/лоукост аеропорт),
+            // 2) умовну «дальність» маршруту та типові перевізники,
+            // 3) сезонність місяця та близькість дати найближчої п'ятниці,
+            // 4) жорсткий ліміт бюджету повзунка + сортування від меншого до більшого.
+            const europeanDestinations = [
+                { iata: 'PRG', city: 'Prague', country: 'Czech Republic', airline: 'Eurowings / Ryanair', baseRoundTrip: 118, band: 'short', outbound: 'Fri', outboundArr: 'Weekend', return: 'Sun', returnArr: 'Return' },
+                { iata: 'WAW', city: 'Warsaw', country: 'Poland', airline: 'LOT / Wizz Air', baseRoundTrip: 108, band: 'short', outbound: 'Fri', outboundArr: 'Weekend', return: 'Sun', returnArr: 'Return' },
+                { iata: 'KRK', city: 'Krakow', country: 'Poland', airline: 'Ryanair / LOT', baseRoundTrip: 112, band: 'short', outbound: 'Fri', outboundArr: 'Weekend', return: 'Sun', returnArr: 'Return' },
+                { iata: 'VIE', city: 'Vienna', country: 'Austria', airline: 'Austrian / Ryanair', baseRoundTrip: 129, band: 'short', outbound: 'Fri', outboundArr: 'Weekend', return: 'Sun', returnArr: 'Return' },
+                { iata: 'FCO', city: 'Rome', country: 'Italy', airline: 'ITA / Ryanair', baseRoundTrip: 142, band: 'medium', outbound: 'Fri', outboundArr: 'Weekend', return: 'Sun', returnArr: 'Return' },
+                { iata: 'LON', city: 'London', country: 'United Kingdom', airline: 'Ryanair / EasyJet / BA', baseRoundTrip: 148, band: 'medium', outbound: 'Fri', outboundArr: 'Weekend', return: 'Sun', returnArr: 'Return' },
+                { iata: 'PAR', city: 'Paris', country: 'France', airline: 'Air France / EasyJet', baseRoundTrip: 152, band: 'medium', outbound: 'Fri', outboundArr: 'Weekend', return: 'Sun', returnArr: 'Return' },
+                { iata: 'BCN', city: 'Barcelona', country: 'Spain', airline: 'Vueling / Ryanair', baseRoundTrip: 156, band: 'medium', outbound: 'Fri', outboundArr: 'Weekend', return: 'Sun', returnArr: 'Return' },
+                { iata: 'AMS', city: 'Amsterdam', country: 'Netherlands', airline: 'KLM / Transavia', baseRoundTrip: 164, band: 'medium', outbound: 'Fri', outboundArr: 'Weekend', return: 'Sun', returnArr: 'Return' },
+                { iata: 'MAD', city: 'Madrid', country: 'Spain', airline: 'Iberia / Ryanair', baseRoundTrip: 172, band: 'long', outbound: 'Fri', outboundArr: 'Weekend', return: 'Sun', returnArr: 'Return' },
+                { iata: 'LIS', city: 'Lisbon', country: 'Portugal', airline: 'TAP / Ryanair', baseRoundTrip: 196, band: 'long', outbound: 'Fri', outboundArr: 'Weekend', return: 'Sun', returnArr: 'Return' },
+                { iata: 'ATH', city: 'Athens', country: 'Greece', airline: 'Aegean / Ryanair', baseRoundTrip: 212, band: 'long', outbound: 'Fri', outboundArr: 'Weekend', return: 'Sun', returnArr: 'Return' },
+                { iata: 'BER', city: 'Berlin', country: 'Germany', airline: 'Ryanair / easyJet', baseRoundTrip: 124, band: 'short', outbound: 'Fri', outboundArr: 'Weekend', return: 'Sun', returnArr: 'Return' },
+                { iata: 'FRA', city: 'Frankfurt', country: 'Germany', airline: 'Lufthansa / Condor', baseRoundTrip: 158, band: 'short', outbound: 'Fri', outboundArr: 'Weekend', return: 'Sun', returnArr: 'Return' },
+                { iata: 'MUC', city: 'Munich', country: 'Germany', airline: 'Lufthansa / Air Dolomiti', baseRoundTrip: 154, band: 'short', outbound: 'Fri', outboundArr: 'Weekend', return: 'Sun', returnArr: 'Return' },
+                { iata: 'HAM', city: 'Hamburg', country: 'Germany', airline: 'Eurowings / easyJet', baseRoundTrip: 134, band: 'short', outbound: 'Fri', outboundArr: 'Weekend', return: 'Sun', returnArr: 'Return' },
+                { iata: 'DUS', city: 'Düsseldorf', country: 'Germany', airline: 'Eurowings / Ryanair', baseRoundTrip: 132, band: 'short', outbound: 'Fri', outboundArr: 'Weekend', return: 'Sun', returnArr: 'Return' },
+                { iata: 'CGN', city: 'Cologne', country: 'Germany', airline: 'Eurowings / Ryanair', baseRoundTrip: 122, band: 'short', outbound: 'Fri', outboundArr: 'Weekend', return: 'Sun', returnArr: 'Return' },
+                { iata: 'STR', city: 'Stuttgart', country: 'Germany', airline: 'Eurowings / TUIfly', baseRoundTrip: 138, band: 'short', outbound: 'Fri', outboundArr: 'Weekend', return: 'Sun', returnArr: 'Return' },
+                { iata: 'HAJ', city: 'Hanover', country: 'Germany', airline: 'Eurowings / Ryanair', baseRoundTrip: 129, band: 'short', outbound: 'Fri', outboundArr: 'Weekend', return: 'Sun', returnArr: 'Return' },
+                { iata: 'NUE', city: 'Nuremberg', country: 'Germany', airline: 'Ryanair / Eurowings', baseRoundTrip: 126, band: 'short', outbound: 'Fri', outboundArr: 'Weekend', return: 'Sun', returnArr: 'Return' },
+                { iata: 'LEJ', city: 'Leipzig', country: 'Germany', airline: 'Ryanair / Condor', baseRoundTrip: 128, band: 'short', outbound: 'Fri', outboundArr: 'Weekend', return: 'Sun', returnArr: 'Return' },
+                { iata: 'DTM', city: 'Dortmund', country: 'Germany', airline: 'Wizz Air / Ryanair', baseRoundTrip: 106, band: 'short', outbound: 'Fri', outboundArr: 'Weekend', return: 'Sun', returnArr: 'Return' },
+                { iata: 'FMM', city: 'Memmingen', country: 'Germany', airline: 'Ryanair / Wizz Air', baseRoundTrip: 99, band: 'short', outbound: 'Fri', outboundArr: 'Weekend', return: 'Sun', returnArr: 'Return' },
+                { iata: 'BRE', city: 'Bremen', country: 'Germany', airline: 'Ryanair', baseRoundTrip: 114, band: 'short', outbound: 'Fri', outboundArr: 'Weekend', return: 'Sun', returnArr: 'Return' },
+                { iata: 'FKB', city: 'Karlsruhe / Baden-Baden', country: 'Germany', airline: 'Ryanair', baseRoundTrip: 108, band: 'short', outbound: 'Fri', outboundArr: 'Weekend', return: 'Sun', returnArr: 'Return' },
+                { iata: 'LHR', city: 'London Heathrow', country: 'United Kingdom', airline: 'British Airways / Virgin', baseRoundTrip: 176, band: 'medium', outbound: 'Fri', outboundArr: 'Weekend', return: 'Sun', returnArr: 'Return' },
+                { iata: 'LGW', city: 'London Gatwick', country: 'United Kingdom', airline: 'easyJet / Wizz Air', baseRoundTrip: 142, band: 'medium', outbound: 'Fri', outboundArr: 'Weekend', return: 'Sun', returnArr: 'Return' },
+                { iata: 'STN', city: 'London Stansted', country: 'United Kingdom', airline: 'Ryanair / Jet2', baseRoundTrip: 124, band: 'medium', outbound: 'Fri', outboundArr: 'Weekend', return: 'Sun', returnArr: 'Return' },
+                { iata: 'LTN', city: 'London Luton', country: 'United Kingdom', airline: 'Wizz Air / easyJet', baseRoundTrip: 126, band: 'medium', outbound: 'Fri', outboundArr: 'Weekend', return: 'Sun', returnArr: 'Return' },
+                { iata: 'MAN', city: 'Manchester', country: 'United Kingdom', airline: 'Ryanair / Jet2', baseRoundTrip: 136, band: 'medium', outbound: 'Fri', outboundArr: 'Weekend', return: 'Sun', returnArr: 'Return' },
+                { iata: 'EDI', city: 'Edinburgh', country: 'United Kingdom', airline: 'Ryanair / easyJet', baseRoundTrip: 144, band: 'medium', outbound: 'Fri', outboundArr: 'Weekend', return: 'Sun', returnArr: 'Return' },
+                { iata: 'BHX', city: 'Birmingham', country: 'United Kingdom', airline: 'Ryanair / Jet2', baseRoundTrip: 132, band: 'medium', outbound: 'Fri', outboundArr: 'Weekend', return: 'Sun', returnArr: 'Return' },
+                { iata: 'BRS', city: 'Bristol', country: 'United Kingdom', airline: 'easyJet / Ryanair', baseRoundTrip: 128, band: 'medium', outbound: 'Fri', outboundArr: 'Weekend', return: 'Sun', returnArr: 'Return' },
+                { iata: 'GLA', city: 'Glasgow', country: 'United Kingdom', airline: 'easyJet / Loganair', baseRoundTrip: 146, band: 'medium', outbound: 'Fri', outboundArr: 'Weekend', return: 'Sun', returnArr: 'Return' },
+                { iata: 'DUB', city: 'Dublin', country: 'Ireland', airline: 'Ryanair / Aer Lingus', baseRoundTrip: 128, band: 'medium', outbound: 'Fri', outboundArr: 'Weekend', return: 'Sun', returnArr: 'Return' },
+                { iata: 'CDG', city: 'Paris Charles de Gaulle', country: 'France', airline: 'Air France / Transavia', baseRoundTrip: 168, band: 'medium', outbound: 'Fri', outboundArr: 'Weekend', return: 'Sun', returnArr: 'Return' },
+                { iata: 'ORY', city: 'Paris Orly', country: 'France', airline: 'Transavia / Vueling', baseRoundTrip: 146, band: 'medium', outbound: 'Fri', outboundArr: 'Weekend', return: 'Sun', returnArr: 'Return' },
+                { iata: 'NCE', city: 'Nice', country: 'France', airline: 'easyJet / Air France', baseRoundTrip: 148, band: 'medium', outbound: 'Fri', outboundArr: 'Weekend', return: 'Sun', returnArr: 'Return' },
+                { iata: 'LYS', city: 'Lyon', country: 'France', airline: 'easyJet / Air France', baseRoundTrip: 138, band: 'short', outbound: 'Fri', outboundArr: 'Weekend', return: 'Sun', returnArr: 'Return' },
+                { iata: 'MRS', city: 'Marseille', country: 'France', airline: 'Ryanair / Volotea', baseRoundTrip: 128, band: 'medium', outbound: 'Fri', outboundArr: 'Weekend', return: 'Sun', returnArr: 'Return' },
+                { iata: 'TLS', city: 'Toulouse', country: 'France', airline: 'easyJet / Volotea', baseRoundTrip: 136, band: 'medium', outbound: 'Fri', outboundArr: 'Weekend', return: 'Sun', returnArr: 'Return' },
+                { iata: 'EIN', city: 'Eindhoven', country: 'Netherlands', airline: 'Transavia / Ryanair', baseRoundTrip: 119, band: 'short', outbound: 'Fri', outboundArr: 'Weekend', return: 'Sun', returnArr: 'Return' },
+                { iata: 'RTM', city: 'Rotterdam', country: 'Netherlands', airline: 'Transavia / British Airways', baseRoundTrip: 138, band: 'short', outbound: 'Fri', outboundArr: 'Weekend', return: 'Sun', returnArr: 'Return' },
+                { iata: 'BRU', city: 'Brussels', country: 'Belgium', airline: 'Brussels Airlines / Ryanair', baseRoundTrip: 135, band: 'short', outbound: 'Fri', outboundArr: 'Weekend', return: 'Sun', returnArr: 'Return' },
+                { iata: 'CRL', city: 'Charleroi', country: 'Belgium', airline: 'Ryanair', baseRoundTrip: 102, band: 'short', outbound: 'Fri', outboundArr: 'Weekend', return: 'Sun', returnArr: 'Return' },
+                { iata: 'ZRH', city: 'Zurich', country: 'Switzerland', airline: 'SWISS / Edelweiss', baseRoundTrip: 162, band: 'short', outbound: 'Fri', outboundArr: 'Weekend', return: 'Sun', returnArr: 'Return' },
+                { iata: 'GVA', city: 'Geneva', country: 'Switzerland', airline: 'SWISS / easyJet', baseRoundTrip: 154, band: 'short', outbound: 'Fri', outboundArr: 'Weekend', return: 'Sun', returnArr: 'Return' },
+                { iata: 'BSL', city: 'Basel', country: 'Switzerland', airline: 'easyJet / SWISS', baseRoundTrip: 132, band: 'short', outbound: 'Fri', outboundArr: 'Weekend', return: 'Sun', returnArr: 'Return' },
+                { iata: 'PMI', city: 'Palma de Mallorca', country: 'Spain', airline: 'Ryanair / Eurowings', baseRoundTrip: 144, band: 'medium', outbound: 'Fri', outboundArr: 'Weekend', return: 'Sun', returnArr: 'Return' },
+                { iata: 'AGP', city: 'Malaga', country: 'Spain', airline: 'Ryanair / Vueling', baseRoundTrip: 142, band: 'medium', outbound: 'Fri', outboundArr: 'Weekend', return: 'Sun', returnArr: 'Return' },
+                { iata: 'ALC', city: 'Alicante', country: 'Spain', airline: 'Ryanair / easyJet', baseRoundTrip: 134, band: 'medium', outbound: 'Fri', outboundArr: 'Weekend', return: 'Sun', returnArr: 'Return' },
+                { iata: 'VLC', city: 'Valencia', country: 'Spain', airline: 'Ryanair / Vueling', baseRoundTrip: 138, band: 'medium', outbound: 'Fri', outboundArr: 'Weekend', return: 'Sun', returnArr: 'Return' },
+                { iata: 'SVQ', city: 'Seville', country: 'Spain', airline: 'Ryanair / Vueling', baseRoundTrip: 148, band: 'medium', outbound: 'Fri', outboundArr: 'Weekend', return: 'Sun', returnArr: 'Return' },
+                { iata: 'OPO', city: 'Porto', country: 'Portugal', airline: 'Ryanair / easyJet', baseRoundTrip: 154, band: 'medium', outbound: 'Fri', outboundArr: 'Weekend', return: 'Sun', returnArr: 'Return' },
+                { iata: 'FAO', city: 'Faro', country: 'Portugal', airline: 'Ryanair / easyJet', baseRoundTrip: 146, band: 'medium', outbound: 'Fri', outboundArr: 'Weekend', return: 'Sun', returnArr: 'Return' },
+                { iata: 'ROM', city: 'Rome', country: 'Italy', airline: 'ITA / Ryanair', baseRoundTrip: 145, band: 'medium', outbound: 'Fri', outboundArr: 'Weekend', return: 'Sun', returnArr: 'Return' },
+                { iata: 'MIL', city: 'Milan', country: 'Italy', airline: 'Ryanair / easyJet', baseRoundTrip: 128, band: 'medium', outbound: 'Fri', outboundArr: 'Weekend', return: 'Sun', returnArr: 'Return' },
+                { iata: 'MXP', city: 'Milan Malpensa', country: 'Italy', airline: 'easyJet / Neos', baseRoundTrip: 134, band: 'medium', outbound: 'Fri', outboundArr: 'Weekend', return: 'Sun', returnArr: 'Return' },
+                { iata: 'BGY', city: 'Bergamo / Milan', country: 'Italy', airline: 'Ryanair', baseRoundTrip: 108, band: 'short', outbound: 'Fri', outboundArr: 'Weekend', return: 'Sun', returnArr: 'Return' },
+                { iata: 'VCE', city: 'Venice', country: 'Italy', airline: 'Ryanair / easyJet', baseRoundTrip: 132, band: 'short', outbound: 'Fri', outboundArr: 'Weekend', return: 'Sun', returnArr: 'Return' },
+                { iata: 'NAP', city: 'Naples', country: 'Italy', airline: 'easyJet / Ryanair', baseRoundTrip: 136, band: 'medium', outbound: 'Fri', outboundArr: 'Weekend', return: 'Sun', returnArr: 'Return' },
+                { iata: 'BLQ', city: 'Bologna', country: 'Italy', airline: 'Ryanair', baseRoundTrip: 122, band: 'short', outbound: 'Fri', outboundArr: 'Weekend', return: 'Sun', returnArr: 'Return' },
+                { iata: 'CTA', city: 'Catania', country: 'Italy', airline: 'Ryanair / Wizz Air', baseRoundTrip: 148, band: 'medium', outbound: 'Fri', outboundArr: 'Weekend', return: 'Sun', returnArr: 'Return' },
+                { iata: 'PMO', city: 'Palermo', country: 'Italy', airline: 'Ryanair', baseRoundTrip: 144, band: 'medium', outbound: 'Fri', outboundArr: 'Weekend', return: 'Sun', returnArr: 'Return' },
+                { iata: 'SKG', city: 'Thessaloniki', country: 'Greece', airline: 'Ryanair / Aegean', baseRoundTrip: 154, band: 'medium', outbound: 'Fri', outboundArr: 'Weekend', return: 'Sun', returnArr: 'Return' },
+                { iata: 'HER', city: 'Heraklion', country: 'Greece', airline: 'Condor / Ryanair', baseRoundTrip: 178, band: 'long', outbound: 'Fri', outboundArr: 'Weekend', return: 'Sun', returnArr: 'Return' },
+                { iata: 'MLA', city: 'Malta', country: 'Malta', airline: 'Ryanair / KM Malta', baseRoundTrip: 138, band: 'medium', outbound: 'Fri', outboundArr: 'Weekend', return: 'Sun', returnArr: 'Return' },
+                { iata: 'LCA', city: 'Larnaca', country: 'Cyprus', airline: 'Wizz Air / Cyprus Airways', baseRoundTrip: 176, band: 'long', outbound: 'Fri', outboundArr: 'Weekend', return: 'Sun', returnArr: 'Return' },
+                { iata: 'WMI', city: 'Warsaw Modlin', country: 'Poland', airline: 'Ryanair / Wizz Air', baseRoundTrip: 96, band: 'short', outbound: 'Fri', outboundArr: 'Weekend', return: 'Sun', returnArr: 'Return' },
+                { iata: 'GDN', city: 'Gdansk', country: 'Poland', airline: 'Ryanair / Wizz Air', baseRoundTrip: 109, band: 'short', outbound: 'Fri', outboundArr: 'Weekend', return: 'Sun', returnArr: 'Return' },
+                { iata: 'WRO', city: 'Wroclaw', country: 'Poland', airline: 'Ryanair / Wizz Air', baseRoundTrip: 104, band: 'short', outbound: 'Fri', outboundArr: 'Weekend', return: 'Sun', returnArr: 'Return' },
+                { iata: 'KTW', city: 'Katowice', country: 'Poland', airline: 'Wizz Air / Ryanair', baseRoundTrip: 102, band: 'short', outbound: 'Fri', outboundArr: 'Weekend', return: 'Sun', returnArr: 'Return' },
+                { iata: 'POZ', city: 'Poznan', country: 'Poland', airline: 'Ryanair / Wizz Air', baseRoundTrip: 105, band: 'short', outbound: 'Fri', outboundArr: 'Weekend', return: 'Sun', returnArr: 'Return' },
+                { iata: 'BUD', city: 'Budapest', country: 'Hungary', airline: 'Wizz Air / Ryanair', baseRoundTrip: 114, band: 'short', outbound: 'Fri', outboundArr: 'Weekend', return: 'Sun', returnArr: 'Return' },
+                { iata: 'OTP', city: 'Bucharest', country: 'Romania', airline: 'Wizz Air / TAROM', baseRoundTrip: 124, band: 'short', outbound: 'Fri', outboundArr: 'Weekend', return: 'Sun', returnArr: 'Return' },
+                { iata: 'SOF', city: 'Sofia', country: 'Bulgaria', airline: 'Ryanair / Wizz Air', baseRoundTrip: 116, band: 'short', outbound: 'Fri', outboundArr: 'Weekend', return: 'Sun', returnArr: 'Return' },
+                { iata: 'BEG', city: 'Belgrade', country: 'Serbia', airline: 'Air Serbia / Wizz Air', baseRoundTrip: 128, band: 'short', outbound: 'Fri', outboundArr: 'Weekend', return: 'Sun', returnArr: 'Return' },
+                { iata: 'ZAG', city: 'Zagreb', country: 'Croatia', airline: 'Croatia Airlines / Ryanair', baseRoundTrip: 132, band: 'short', outbound: 'Fri', outboundArr: 'Weekend', return: 'Sun', returnArr: 'Return' },
+                { iata: 'SPU', city: 'Split', country: 'Croatia', airline: 'Croatia Airlines / Ryanair', baseRoundTrip: 146, band: 'medium', outbound: 'Fri', outboundArr: 'Weekend', return: 'Sun', returnArr: 'Return' },
+                { iata: 'TIA', city: 'Tirana', country: 'Albania', airline: 'Wizz Air / Ryanair', baseRoundTrip: 122, band: 'medium', outbound: 'Fri', outboundArr: 'Weekend', return: 'Sun', returnArr: 'Return' },
+                { iata: 'RIX', city: 'Riga', country: 'Latvia', airline: 'airBaltic / Ryanair', baseRoundTrip: 115, band: 'short', outbound: 'Fri', outboundArr: 'Weekend', return: 'Sun', returnArr: 'Return' },
+                { iata: 'VNO', city: 'Vilnius', country: 'Lithuania', airline: 'Ryanair / Wizz Air', baseRoundTrip: 112, band: 'short', outbound: 'Fri', outboundArr: 'Weekend', return: 'Sun', returnArr: 'Return' },
+                { iata: 'TLL', city: 'Tallinn', country: 'Estonia', airline: 'airBaltic / Ryanair', baseRoundTrip: 126, band: 'short', outbound: 'Fri', outboundArr: 'Weekend', return: 'Sun', returnArr: 'Return' },
+                { iata: 'ARN', city: 'Stockholm', country: 'Sweden', airline: 'SAS / Norwegian', baseRoundTrip: 142, band: 'medium', outbound: 'Fri', outboundArr: 'Weekend', return: 'Sun', returnArr: 'Return' },
+                { iata: 'GOT', city: 'Gothenburg', country: 'Sweden', airline: 'SAS / Ryanair', baseRoundTrip: 134, band: 'short', outbound: 'Fri', outboundArr: 'Weekend', return: 'Sun', returnArr: 'Return' },
+                { iata: 'CPH', city: 'Copenhagen', country: 'Denmark', airline: 'SAS / Ryanair', baseRoundTrip: 136, band: 'short', outbound: 'Fri', outboundArr: 'Weekend', return: 'Sun', returnArr: 'Return' },
+                { iata: 'OSL', city: 'Oslo', country: 'Norway', airline: 'Norwegian / SAS', baseRoundTrip: 144, band: 'medium', outbound: 'Fri', outboundArr: 'Weekend', return: 'Sun', returnArr: 'Return' },
+                { iata: 'HEL', city: 'Helsinki', country: 'Finland', airline: 'Finnair / Norwegian', baseRoundTrip: 158, band: 'medium', outbound: 'Fri', outboundArr: 'Weekend', return: 'Sun', returnArr: 'Return' },
+                { iata: 'KEF', city: 'Reykjavik', country: 'Iceland', airline: 'Icelandair / PLAY', baseRoundTrip: 188, band: 'long', outbound: 'Fri', outboundArr: 'Weekend', return: 'Sun', returnArr: 'Return' },
+                { iata: 'IST', city: 'Istanbul', country: 'Turkey', airline: 'Turkish Airlines / Pegasus', baseRoundTrip: 198, band: 'long', outbound: 'Fri', outboundArr: 'Weekend', return: 'Sun', returnArr: 'Return' },
+                { iata: 'SAW', city: 'Istanbul Sabiha Gökçen', country: 'Turkey', airline: 'Pegasus / AJet', baseRoundTrip: 164, band: 'long', outbound: 'Fri', outboundArr: 'Weekend', return: 'Sun', returnArr: 'Return' },
+                { iata: 'TRY', city: 'Antalya', country: 'Turkey', airline: 'Corendon / SunExpress', baseRoundTrip: 184, band: 'long', outbound: 'Fri', outboundArr: 'Weekend', return: 'Sun', returnArr: 'Return' }
+            ];
+
+            const majorHubCodes = new Set([
+                'BER', 'FRA', 'MUC', 'HAM', 'DUS', 'CGN', 'STR',
+                'LON', 'LHR', 'LGW', 'STN', 'MAN', 'DUB',
+                'PAR', 'CDG', 'ORY', 'AMS', 'BRU', 'ZRH', 'GVA',
+                'MAD', 'BCN', 'LIS', 'FCO', 'ROM', 'MIL', 'MXP',
+                'VIE', 'PRG', 'WAW', 'KRK', 'BUD', 'CPH', 'ARN', 'OSL', 'ATH', 'IST'
+            ]);
+
+            function computeSeasonalAndLeadFactor(fridayIsoStr) {
+                const now = new Date();
+                const fri = new Date(`${fridayIsoStr}T12:00:00`);
+                const diffDays = Math.max(0, Math.round((fri.getTime() - now.getTime()) / (1000 * 60 * 60 * 24)));
+
+                // Чим ближче виліт до сьогоднішнього дня, тим вища ціна квитків у реальному житті
+                const leadMultiplier = diffDays <= 3 ? 1.18 : diffDays <= 7 ? 1.08 : 0.98;
+
+                // Сезонний коефіцієнт за місяцем вильоту (0..11)
+                const month = fri.getMonth();
+                const monthMultipliers = [
+                    0.92, // Jan
+                    0.94, // Feb
+                    0.98, // Mar
+                    1.04, // Apr
+                    1.08, // May
+                    1.15, // Jun
+                    1.22, // Jul
+                    1.24, // Aug
+                    1.06, // Sep
+                    1.02, // Oct
+                    0.96, // Nov
+                    1.14  // Dec (holidays)
+                ];
+                const seasonMultiplier = monthMultipliers[month] || 1.0;
+
+                return leadMultiplier * seasonMultiplier;
+            }
+
+            function deterministicHash(str) {
+                let h = 2166136261;
+                for (let i = 0; i < str.length; i++) {
+                    h ^= str.charCodeAt(i);
+                    h = Math.imul(h, 16777619);
+                }
+                return Math.abs(h);
+            }
+
+            // Формує реалістичний список напрямків виключно з обраного аеропорту (state.selectedCode),
+            // відсортований від меншого до більшого та відфільтрований за бюджетом повзунка.
+            function buildCatalogForOrigin(originCode, maxBudget) {
+                const isMajorHub = majorHubCodes.has(originCode);
+                const hubMultiplier = isMajorHub ? 0.94 : 1.12;
+                const timeFactor = computeSeasonalAndLeadFactor(weekend.fridayStr);
+                const weekSeed = deterministicHash(`${originCode}:${weekend.fridayStr}`);
+
+                const sameCityAirportMap = {
+                    'WAW': ['WAW', 'WMI'],
+                    'WMI': ['WAW', 'WMI'],
+                    'LON': ['LON', 'LHR', 'LGW', 'STN', 'LTN'],
+                    'LHR': ['LON', 'LHR', 'LGW', 'STN', 'LTN'],
+                    'LGW': ['LON', 'LHR', 'LGW', 'STN', 'LTN'],
+                    'STN': ['LON', 'LHR', 'LGW', 'STN', 'LTN'],
+                    'LTN': ['LON', 'LHR', 'LGW', 'STN', 'LTN'],
+                    'PAR': ['PAR', 'CDG', 'ORY'],
+                    'CDG': ['PAR', 'CDG', 'ORY'],
+                    'ORY': ['PAR', 'CDG', 'ORY'],
+                    'ROM': ['ROM', 'FCO'],
+                    'FCO': ['ROM', 'FCO'],
+                    'MIL': ['MIL', 'MXP', 'BGY'],
+                    'MXP': ['MIL', 'MXP', 'BGY'],
+                    'BGY': ['MIL', 'MXP', 'BGY'],
+                    'IST': ['IST', 'SAW'],
+                    'SAW': ['IST', 'SAW']
+                };
+                const excludedCodes = new Set(sameCityAirportMap[originCode] || [originCode]);
+
+                const allForOrigin = europeanDestinations
+                    .filter(dest => !excludedCodes.has(dest.iata))
+                    .map((dest, idx) => {
+                        const routeHash = deterministicHash(`${originCode}->${dest.iata}:${weekend.fridayStr}`);
+                        const jitterPct = ((routeHash % 23) - 10) / 100; // від -10% до +12%
+                        const rawPrice = dest.baseRoundTrip * hubMultiplier * timeFactor * (1 + jitterPct);
+                        // Округлюємо до реалістичних «квиточних» сум (наприклад кратно 1 або 2 євро)
+                        const price = Math.max(75, Math.round(rawPrice + ((weekSeed + idx) % 3)));
+
+                        return {
+                            ...dest,
+                            origin: originCode,
+                            price: price,
+                            hot: false
+                        };
+                    })
+                    .sort((a, b) => a.price - b.price);
+
+                const budgetLimit = typeof maxBudget === 'number' && maxBudget > 0 ? maxBudget : 300;
+                const filtered = allForOrigin.filter(item => item.price <= budgetLimit);
+
+                return filtered.map((item, idx) => ({
+                    ...item,
+                    hot: idx === 0
+                }));
+            }
+
+            function refreshResultsForCurrentOrigin(shouldScroll = false) {
+                syncOriginFromInput();
+                updateDateHeader();
+                state.maxPrice = parseInt(priceSlider.value, 10) || 180;
+
+                const catalogList = buildCatalogForOrigin(state.selectedCode, state.maxPrice);
+                resultsTitle.textContent = `${t.resultsTitle} · ${state.selectedCode} · ${t.upTo} €${state.maxPrice}`;
+                renderFlights(catalogList);
+                if (shouldScroll) {
+                    document.querySelector('.results-section')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }
+            }
+
+            function syncOriginFromInput() {
+                const raw = originInput.value.trim();
+                const codeMatch = raw.match(/\(([A-Z]{3})\)/i);
+                if (codeMatch) {
+                    const code = codeMatch[1].toUpperCase();
+                    const found = airportsDatabase.find(a => a.code === code);
+                    state.selectedCode = code;
+                    state.selectedCity = found ? found.city : code;
+                    return;
+                }
+                const q = raw.toLowerCase();
+                const foundByText = airportsDatabase.find(
+                    a => a.city.toLowerCase() === q || a.code.toLowerCase() === q
+                );
+                if (foundByText) {
+                    state.selectedCode = foundByText.code;
+                    state.selectedCity = foundByText.city;
+                } else if (/^[a-zA-Z]{3}$/.test(raw)) {
+                    state.selectedCode = raw.toUpperCase();
+                    state.selectedCity = raw.toUpperCase();
+                }
+            }
+
+            function pickPopularDestination() {
+                const candidates = airportsDatabase
+                    .map(a => a.code)
+                    .filter(code => code !== state.selectedCode);
+                if (candidates.length === 0) return 'BCN';
+                const budgetIdx = Math.abs(Math.floor((state.maxPrice - 50) / 25)) % candidates.length;
+                return candidates[budgetIdx];
+            }
+
+            function buildAnyWhereUrl(destIata) {
+                // Фінальний маршрут формується як: ВИЛІТ + ДАТА_ТУДИ + ПРИЗНАЧЕННЯ + ДАТА_НАЗАД + 1 дорослий
+                const targetDest = destIata || pickPopularDestination();
+                const route = `${state.selectedCode}${weekend.depDate}${targetDest}${weekend.retDate}1`;
+                const baseUrl = `https://www.aviasales.com/search/${route}`;
+                if (AFFILIATE_MARKER) {
+                    return `${baseUrl}?marker=${encodeURIComponent(AFFILIATE_MARKER)}`;
+                }
+                return baseUrl;
+            }
+
+            function buildBookingUrl(destIata, apiLink) {
+                let targetUrl = '';
+                if (apiLink) {
+                    const cleanPath = apiLink.startsWith('/') ? apiLink : `/${apiLink}`;
+                    targetUrl = `https://www.aviasales.com${cleanPath}`;
+                } else {
+                    const route = `${state.selectedCode}${weekend.depDate}${destIata}${weekend.retDate}1`;
+                    targetUrl = `https://www.aviasales.com/search/${route}`;
+                }
+                if (AFFILIATE_MARKER) {
+                    const sep = targetUrl.includes('?') ? '&' : '?';
+                    return `${targetUrl}${sep}marker=${encodeURIComponent(AFFILIATE_MARKER)}`;
+                }
+                return targetUrl;
+            }
+
+            originInput.addEventListener('input', function() {
+                const query = this.value.toLowerCase().trim();
+                if (!query) {
+                    dropdown.classList.remove('active');
+                    return;
+                }
+
+                const matches = airportsDatabase.filter(item =>
+                    item.city.toLowerCase().includes(query) ||
+                    item.code.toLowerCase().includes(query) ||
+                    item.country.toLowerCase().includes(query)
+                );
+
+                if (matches.length > 0) {
+                    dropdown.innerHTML = matches.map(item => `
+                        <div class="autocomplete-item" data-code="${item.code}" data-city="${item.city}">
+                            <span class="city-name">${item.city}, ${item.country}</span>
+                            <span class="iata-code">${item.code}</span>
+                        </div>
+                    `).join('');
+                    dropdown.classList.add('active');
+                } else {
+                    dropdown.classList.remove('active');
+                }
+            });
+
+            dropdown.addEventListener('click', function(e) {
+                const item = e.target.closest('.autocomplete-item');
+                if (item) {
+                    state.selectedCode = item.dataset.code;
+                    state.selectedCity = item.dataset.city;
+                    originInput.value = `${state.selectedCity} (${state.selectedCode})`;
+                    dropdown.classList.remove('active');
+                    refreshResultsForCurrentOrigin(false);
+                }
+            });
+
+            originInput.addEventListener('change', function() {
+                refreshResultsForCurrentOrigin(false);
+            });
+
+            document.addEventListener('click', function(e) {
+                if (!originInput.contains(e.target) && !dropdown.contains(e.target)) {
+                    dropdown.classList.remove('active');
+                }
+            });
+
+            function renderFlights(flights) {
+                if (!flights || flights.length === 0) {
+                    const cheapestPossible = europeanDestinations
+                        .filter(d => d.iata !== state.selectedCode)
+                        .reduce((minVal, d) => Math.min(minVal, d.baseRoundTrip || 95), 95);
+                    cardsGrid.innerHTML = `
+                        <div class="empty-state">
+                            <h3>${t.noFlights}</h3>
+                            <p>${t.noFlightsDesc} (From ${state.selectedCode}, weekend round-trips usually start around €${cheapestPossible}.)</p>
+                        </div>
+                    `;
+                    return;
+                }
+
+                let html = '';
+                flights.forEach((f) => {
+                    const hotBadge = f.hot ? `<div class="hot-deal">${t.hotDeal}</div>` : '';
+                    const bookUrl = buildBookingUrl(f.iata, f.link);
+                    const priceLabel = typeof f.price === 'number' && f.price > 0
+                        ? `€${f.price} <span class="roundtrip">${t.roundTrip}</span>`
+                        : `<span class="roundtrip">Live on Aviasales</span>`;
+                    html += `
+                        <div class="flight-card">
+                            ${hotBadge}
+                            <div class="card-top">
+                                <div class="destination-code">${f.iata}</div>
+                                <div class="destination-info">
+                                    <div class="destination-city">${state.selectedCode} &rarr; ${f.city}</div>
+                                    <div class="destination-country">${f.country}</div>
+                                </div>
+                            </div>
+                            <div class="card-timings">
+                                <div class="timing-row">
+                                    <span class="timing-label">${t.outbound}</span>
+                                    <span class="timing-value">${f.outbound} &rarr; ${f.outboundArr}</span>
+                                </div>
+                                <div class="timing-row">
+                                    <span class="timing-label">${t.return}</span>
+                                    <span class="timing-value">${f.return} &rarr; ${f.returnArr}</span>
+                                </div>
+                            </div>
+                            <div class="card-bottom">
+                                <span class="airline-name">${f.airline}</span>
+                                <span class="price-tag">${priceLabel}</span>
+                            </div>
+                            <a class="book-button" href="${bookUrl}" target="_blank" rel="noopener noreferrer">
+                                ${t.bookBtn}
+                            </a>
+                        </div>
+                    `;
+                });
+                cardsGrid.innerHTML = html;
+            }
+
+            function syncSliderVisual(val) {
+                const min = parseInt(priceSlider.min, 10) || 50;
+                const max = parseInt(priceSlider.max, 10) || 300;
+                const clamped = Math.min(max, Math.max(min, val));
+                const pct = ((clamped - min) / (max - min)) * 100;
+                priceSlider.style.setProperty('--slider-pct', `${pct}%`);
+            }
+
+            function updatePriceDisplay(val) {
+                const num = parseInt(val, 10);
+                state.maxPrice = num;
+                priceDisplay.innerHTML = `€${num} <span>${t.roundTrip}</span>`;
+                syncSliderVisual(num);
+            }
+
+            function updateDateHeader() {
+                dateInfo.textContent = `${weekend.fridayStr} → ${weekend.sundayStr} · ${state.selectedCode}`;
+            }
+
+            function performSearch() {
+                if (state.loading) return;
+                syncOriginFromInput();
+                state.loading = true;
+                searchBtn.disabled = true;
+                searchBtn.innerHTML = `<div class="spinner"></div>`;
+
+                refreshResultsForCurrentOrigin(false);
+                const firstCardLink = cardsGrid.querySelector('.book-button');
+                const targetUrl = firstCardLink ? firstCardLink.getAttribute('href') : buildAnyWhereUrl();
+                window.location.assign(targetUrl);
+            }
+
+            priceSlider.addEventListener('input', function() {
+                updatePriceDisplay(this.value);
+                refreshResultsForCurrentOrigin(false);
+            });
+            priceSlider.addEventListener('change', function() {
+                updatePriceDisplay(this.value);
+                refreshResultsForCurrentOrigin(false);
+            });
+
+            searchBtn.addEventListener('click', performSearch);
+
+            updatePriceDisplay(180);
+            refreshResultsForCurrentOrigin(false);
+        })();
+    </script>
 </body>
 </html>
