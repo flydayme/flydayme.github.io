@@ -7,79 +7,291 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600;700&family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script>
+        (function() {
+            try {
+                var saved = localStorage.getItem('flyday_theme_manual');
+                var hour = new Date().getHours();
+                var theme = (saved === 'light' || saved === 'dark')
+                    ? saved
+                    : ((hour >= 7 && hour < 19) ? 'light' : 'dark');
+                if (theme === 'light') document.documentElement.setAttribute('data-theme', 'light');
+            } catch (_) {}
+        })();
+    </script>
     <style>
         :root {
+            color-scheme: dark;
             --bg-primary: #0B1120;
             --bg-secondary: #131B2E;
             --text-primary: #F8FAFC;
             --text-secondary: #CBD5E1;
             --text-muted: #94A3B8;
             --accent-orange: #F97316;
-            --border-color: rgba(255,255,255,0.1);
-            --font-system: 'Outfit', sans-serif;
+            --accent-orange-hover: #EA580C;
+            --border-color: rgba(255,255,255,0.12);
+            --radius-pill: 9999px;
+            --glass-blur: blur(20px);
+            --glass-bg: rgba(11, 17, 32, 0.85);
+            --font-system: 'Outfit', -apple-system, BlinkMacSystemFont, sans-serif;
             --font-mono: 'Fira Code', monospace;
+        }
+        [data-theme="light"] {
+            color-scheme: light;
+            --bg-primary: #F1F5F9;
+            --bg-secondary: #E2E8F0;
+            --text-primary: #0F172A;
+            --text-secondary: #334155;
+            --text-muted: #64748B;
+            --border-color: rgba(0,0,0,0.12);
+            --glass-bg: rgba(241, 245, 249, 0.85);
         }
         * { margin:0; padding:0; box-sizing:border-box; }
         body {
             font-family: var(--font-system);
             background: var(--bg-primary);
             color: var(--text-primary);
-            padding: 40px 20px;
+            line-height: 1.7;
+            transition: background-color 0.25s ease, color 0.25s ease;
+        }
+        .header {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            background: var(--glass-bg);
+            backdrop-filter: var(--glass-blur);
+            -webkit-backdrop-filter: var(--glass-blur);
+            border-bottom: 1px solid var(--border-color);
+            padding: 12px 16px;
+        }
+        .header-inner {
             max-width: 780px;
             margin: 0 auto;
-            line-height: 1.7;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+        .logo {
+            font-size: 24px;
+            font-weight: 700;
+            letter-spacing: -0.03em;
+            color: var(--text-primary);
+            display: inline-flex;
+            align-items: baseline;
+            text-decoration: none;
+            transform: skewX(-4deg);
+            user-select: none;
+            padding: 4px 8px;
+            margin: -4px -8px;
+            border-radius: 10px;
+            transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), color 0.2s ease, background-color 0.2s ease;
+        }
+        .logo .day { color: var(--accent-orange); display: inline-block; }
+        .logo .dotme { color: var(--text-secondary); font-weight: 300; font-size: 0.55em; margin-left: 0.05em; display: inline-block; }
+        .logo:hover { transform: skewX(-4deg) translateY(-1px) scale(1.03); background: rgba(249, 115, 22, 0.08); text-decoration: none; }
+        .theme-toggle {
+            background: transparent;
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-pill);
+            padding: 6px 14px;
+            color: var(--text-primary);
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 13px;
+            font-weight: 500;
+            font-family: var(--font-system);
+            transition: all 0.2s ease;
+        }
+        .theme-toggle:hover { border-color: var(--accent-orange); color: var(--accent-orange); }
+        .theme-icon-svg { width: 18px; height: 18px; display: block; flex-shrink: 0; }
+        @media (max-width: 480px) {
+            .theme-toggle { padding: 6px 10px; }
+            .theme-toggle #themeText { display: none; }
+        }
+        .container {
+            padding: 36px 20px 56px;
+            max-width: 780px;
+            margin: 0 auto;
         }
         a { color: var(--accent-orange); text-decoration: none; }
         a:hover { text-decoration: underline; }
         h1 { font-size: 32px; font-weight: 700; margin-bottom: 8px; letter-spacing: -0.02em; }
         h1 .highlight { color: var(--accent-orange); }
-        .sub { color: var(--text-muted); margin-bottom: 32px; font-size: 14px; border-bottom: 1px solid var(--border-color); padding-bottom: 16px; }
-        h2 { font-size: 20px; font-weight: 600; margin: 28px 0 12px; color: var(--text-secondary); }
-        p, li { color: var(--text-secondary); font-size: 16px; margin-bottom: 12px; }
-        ul { padding-left: 24px; margin-bottom: 20px; }
-        .back-link { display: inline-block; margin-top: 40px; color: var(--accent-orange); font-weight: 600; }
+        .sub { color: var(--text-muted); margin-bottom: 24px; font-size: 14px; border-bottom: 1px solid var(--border-color); padding-bottom: 16px; }
+        h2 { font-size: 20px; font-weight: 600; margin: 28px 0 12px; color: var(--text-primary); }
+        p { color: var(--text-secondary); font-size: 16px; margin-bottom: 12px; }
+        .back-link { display: inline-block; margin-top: 32px; color: var(--accent-orange); font-weight: 600; }
         .footer-mono { font-family: var(--font-mono); font-size: 13px; color: var(--text-muted); margin-top: 40px; border-top: 1px solid var(--border-color); padding-top: 20px; }
+        .highlight-box { background: var(--bg-secondary); border-left: 4px solid var(--accent-orange); padding: 14px 18px; border-radius: 8px; margin: 18px 0 24px; font-size: 15px; }
     </style>
 </head>
 <body>
+    <header class="header">
+        <div class="header-inner">
+            <a href="index.html" class="logo" aria-label="Flyday.me home">
+                fly<span class="day">day</span><span class="dotme">.me</span>
+            </a>
+            <button class="theme-toggle" id="themeToggleBtn" aria-pressed="false">
+                <span id="themeIcon"></span>
+                <span id="themeText">Light</span>
+            </button>
+        </div>
+    </header>
 
-    <h1>Privacy <span class="highlight">Policy</span></h1>
-    <div class="sub">Last updated: September 2026 · Flyday.me</div>
+    <main class="container">
+        <h1 id="pageTitle">Privacy <span class="highlight">Policy</span></h1>
+        <div class="sub" id="subLine">Test / MVP build · December 2026 · Flyday.me</div>
 
-    <p>At Flyday.me, we take your privacy seriously. This policy describes how we collect, use, and protect your personal data when you use our weekend flight search service.</p>
+        <div class="highlight-box" id="mvpBox">
+            <strong>Test / MVP Notice:</strong> Browser-side prototype. No accounts, no user database, and no payment data.
+        </div>
 
-    <h2>1. Data Controller</h2>
-    <p>Flyday.me operates as a data controller. If you have any questions about this policy, contact us at <a href="mailto:support@flyday.me">support@flyday.me</a>.</p>
+        <h2 id="h1">1. Local Storage &amp; Cache</h2>
+        <p id="p1">Origin, budget, theme, and language stay in localStorage / sessionStorage on your device.</p>
 
-    <h2>2. What We Collect</h2>
-    <ul>
-        <li><strong>Search Queries:</strong> We temporarily process the airport codes and budget you enter to display flight results. This data is not stored permanently unless cached for performance (see section 4).</li>
-        <li><strong>Technical Data:</strong> We collect anonymized IP addresses, browser type, and device information via cookies to improve our service and for analytics.</li>
-        <li><strong>No Account Data:</strong> We do not require you to create an account, and we never store your name, email, or payment details.</li>
-    </ul>
+        <h2 id="h2">2. Geolocation &amp; Affiliate Links</h2>
+        <p id="p2">Geolocation is optional and used locally. Outbound links may include a referral marker.</p>
 
-    <h2>3. How We Use Your Data</h2>
-    <ul>
-        <li>To provide and maintain the flight search service.</li>
-        <li>To improve user experience and optimize search performance.</li>
-        <li>To generate affiliate links (via Travelpayouts). We do not share your personal data with advertisers; we only pass the technical parameters necessary to generate the booking link.</li>
-    </ul>
+        <h2 id="h3">3. Contact</h2>
+        <p id="p3">Feedback or questions: <a href="mailto:support@flyday.me">support@flyday.me</a>.</p>
 
-    <h2>4. Cookies & Caching</h2>
-    <p>We use <strong>Redis caching</strong> to store search results for a limited time (2 hours). This helps us respond faster to popular queries and reduces API load. The cache is purely functional and does not contain personally identifiable information (PII).</p>
-    <p>We use minimal essential cookies for functionality. We do not use tracking cookies for advertising without your consent.</p>
+        <a href="index.html" class="back-link" id="backLink">← Back to Flyday.me</a>
+        <div class="footer-mono">Flyday.me · <span style="color: var(--accent-orange);">FLYTYPE</span></div>
+    </main>
 
-    <h2>5. Third-Party Services</h2>
-    <p>When you click "Book Weekend", you are redirected to our affiliate partner (<a href="https://www.travelpayouts.com" target="_blank">Travelpayouts</a> / Kiwi.com). Their privacy policies apply once you leave our site. We encourage you to review their policies.</p>
+    <script>
+        (function() {
+            const themeToggleBtn = document.getElementById('themeToggleBtn');
+            const themeIcon = document.getElementById('themeIcon');
+            const themeText = document.getElementById('themeText');
 
-    <h2>6. Your Rights (GDPR)</h2>
-    <p>If you are located in the European Economic Area (EEA), you have the right to access, rectify, or erase your data. Since we do not store personal data, these requests will typically not apply, but you can contact us to clarify.</p>
+            const sunSvg = `<svg class="theme-icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M18.66 4.93l-1.41 1.41"></path></svg>`;
+            const moonSvg = `<svg class="theme-icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path></svg>`;
 
-    <h2>7. Data Security</h2>
-    <p>We use HTTPS (SSL/TLS) encryption for all data transfers and secure our servers with firewalls and regular security updates.</p>
+            function setTheme(theme, saveManual) {
+                const isLight = theme === 'light';
+                if (isLight) {
+                    document.documentElement.setAttribute('data-theme', 'light');
+                    themeIcon.innerHTML = moonSvg;
+                    themeText.textContent = 'Dark';
+                } else {
+                    document.documentElement.removeAttribute('data-theme');
+                    themeIcon.innerHTML = sunSvg;
+                    themeText.textContent = 'Light';
+                }
+                themeToggleBtn.setAttribute('aria-pressed', String(isLight));
+                if (saveManual) {
+                    try { localStorage.setItem('flyday_theme_manual', theme); } catch (_) {}
+                }
+            }
 
-    <a href="/" class="back-link">← Back to Flyday.me</a>
-    <div class="footer-mono">Flyday.me · <span style="color: var(--accent-orange);">FLYTYPE</span></div>
+            const hour = new Date().getHours();
+            let saved = null;
+            try { saved = localStorage.getItem('flyday_theme_manual'); } catch (_) {}
+            setTheme((saved === 'light' || saved === 'dark') ? saved : ((hour >= 7 && hour < 19) ? 'light' : 'dark'), false);
 
+            themeToggleBtn.addEventListener('click', () => {
+                const isLight = document.documentElement.getAttribute('data-theme') === 'light';
+                setTheme(isLight ? 'dark' : 'light', true);
+            });
+
+            const copy = {
+                en: {
+                    title: 'Privacy <span class="highlight">Policy</span>',
+                    sub: 'Test / MVP build · December 2026 · Flyday.me',
+                    mvp: '<strong>Test / MVP Notice:</strong> Browser-side prototype. No accounts, no user database, and no payment data.',
+                    h1: '1. Local Storage & Cache',
+                    p1: 'Origin, budget, theme, and language stay in localStorage / sessionStorage on your device.',
+                    h2: '2. Geolocation & Affiliate Links',
+                    p2: 'Geolocation is optional and used locally. Outbound links may include a referral marker.',
+                    h3: '3. Contact',
+                    p3: 'Feedback or questions: <a href="mailto:support@flyday.me">support@flyday.me</a>.',
+                    back: '← Back to Flyday.me'
+                },
+                de: {
+                    title: 'Datenschutz<span class="highlight">hinweise</span>',
+                    sub: 'Test- / MVP-Version · Dezember 2026 · Flyday.me',
+                    mvp: '<strong>Test- / MVP-Hinweis:</strong> Prototyp im Browser. Keine Konten, keine Nutzerdatenbank, keine Zahlungsdaten.',
+                    h1: '1. Lokaler Speicher & Cache',
+                    p1: 'Abflugort, Budget, Theme und Sprache bleiben lokal in localStorage / sessionStorage.',
+                    h2: '2. Standort & Affiliate-Links',
+                    p2: 'Standortabfrage ist optional. Externe Links können einen Partner-Marker enthalten.',
+                    h3: '3. Kontakt',
+                    p3: 'Rückfragen: <a href="mailto:support@flyday.me">support@flyday.me</a>.',
+                    back: '← Zurück zu Flyday.me'
+                },
+                fr: {
+                    title: 'Politique de <span class="highlight">confidentialité</span>',
+                    sub: 'Version test / MVP · Décembre 2026 · Flyday.me',
+                    mvp: '<strong>Note test / MVP :</strong> Prototype côté navigateur. Ni compte, ni base utilisateurs, ni paiement.',
+                    h1: '1. Stockage local',
+                    p1: 'Ville, budget, thème et langue restent dans localStorage / sessionStorage.',
+                    h2: '2. Géolocalisation & liens',
+                    p2: 'Géolocalisation optionnelle. Les liens sortants peuvent inclure un marqueur affilié.',
+                    h3: '3. Contact',
+                    p3: 'Contact : <a href="mailto:support@flyday.me">support@flyday.me</a>.',
+                    back: '← Retour à Flyday.me'
+                },
+                es: {
+                    title: 'Política de <span class="highlight">privacidad</span>',
+                    sub: 'Versión de prueba / MVP · Diciembre 2026 · Flyday.me',
+                    mvp: '<strong>Aviso test / MVP:</strong> Prototipo en navegador. Sin cuentas, sin base de datos ni pagos.',
+                    h1: '1. Almacenamiento local',
+                    p1: 'Origen, presupuesto, tema e idioma se guardan en localStorage / sessionStorage.',
+                    h2: '2. Ubicación y enlaces',
+                    p2: 'La ubicación es opcional. Los enlaces salientes pueden incluir un marcador de referido.',
+                    h3: '3. Contacto',
+                    p3: 'Consultas: <a href="mailto:support@flyday.me">support@flyday.me</a>.',
+                    back: '← Volver a Flyday.me'
+                },
+                it: {
+                    title: 'Informativa <span class="highlight">privacy</span>',
+                    sub: 'Build test / MVP · Dicembre 2026 · Flyday.me',
+                    mvp: '<strong>Nota test / MVP:</strong> Prototipo lato browser. Nessun account, database utenti o pagamenti.',
+                    h1: '1. Archiviazione locale',
+                    p1: 'Partenza, budget, tema e lingua restano in localStorage / sessionStorage.',
+                    h2: '2. Geolocalizzazione e link',
+                    p2: 'Geolocalizzazione facoltativa. I link esterni possono includere un marker affiliato.',
+                    h3: '3. Contatti',
+                    p3: 'Contatti: <a href="mailto:support@flyday.me">support@flyday.me</a>.',
+                    back: '← Torna a Flyday.me'
+                },
+                pl: {
+                    title: 'Polityka <span class="highlight">prywatności</span>',
+                    sub: 'Wersja testowa / MVP · Grudzień 2026 · Flyday.me',
+                    mvp: '<strong>Uwaga test / MVP:</strong> Prototyp w przeglądarce. Brak kont, bazy użytkowników i płatności.',
+                    h1: '1. Pamięć lokalna',
+                    p1: 'Wylot, budżet, motyw i język zostają w localStorage / sessionStorage.',
+                    h2: '2. Lokalizacja i linki',
+                    p2: 'Lokalizacja jest opcjonalna. Linki zewnętrzne mogą zawierać znacznik partnerski.',
+                    h3: '3. Kontakt',
+                    p3: 'Kontakt: <a href="mailto:support@flyday.me">support@flyday.me</a>.',
+                    back: '← Wróć do Flyday.me'
+                }
+            };
+
+            let lang = 'en';
+            try {
+                const savedLang = localStorage.getItem('flyday_lang');
+                if (savedLang && copy[savedLang]) lang = savedLang;
+            } catch (_) {}
+
+            const tr = copy[lang];
+            document.documentElement.lang = lang;
+            document.getElementById('pageTitle').innerHTML = tr.title;
+            document.getElementById('subLine').textContent = tr.sub;
+            document.getElementById('mvpBox').innerHTML = tr.mvp;
+            document.getElementById('h1').textContent = tr.h1;
+            document.getElementById('p1').textContent = tr.p1;
+            document.getElementById('h2').textContent = tr.h2;
+            document.getElementById('p2').textContent = tr.p2;
+            document.getElementById('h3').textContent = tr.h3;
+            document.getElementById('p3').innerHTML = tr.p3;
+            document.getElementById('backLink').textContent = tr.back;
+        })();
+    </script>
 </body>
 </html>

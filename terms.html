@@ -7,77 +7,291 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600;700&family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script>
+        (function() {
+            try {
+                var saved = localStorage.getItem('flyday_theme_manual');
+                var hour = new Date().getHours();
+                var theme = (saved === 'light' || saved === 'dark')
+                    ? saved
+                    : ((hour >= 7 && hour < 19) ? 'light' : 'dark');
+                if (theme === 'light') document.documentElement.setAttribute('data-theme', 'light');
+            } catch (_) {}
+        })();
+    </script>
     <style>
         :root {
+            color-scheme: dark;
             --bg-primary: #0B1120;
             --bg-secondary: #131B2E;
             --text-primary: #F8FAFC;
             --text-secondary: #CBD5E1;
             --text-muted: #94A3B8;
             --accent-orange: #F97316;
-            --border-color: rgba(255,255,255,0.1);
-            --font-system: 'Outfit', sans-serif;
+            --accent-orange-hover: #EA580C;
+            --border-color: rgba(255,255,255,0.12);
+            --radius-pill: 9999px;
+            --glass-blur: blur(20px);
+            --glass-bg: rgba(11, 17, 32, 0.85);
+            --font-system: 'Outfit', -apple-system, BlinkMacSystemFont, sans-serif;
             --font-mono: 'Fira Code', monospace;
+        }
+        [data-theme="light"] {
+            color-scheme: light;
+            --bg-primary: #F1F5F9;
+            --bg-secondary: #E2E8F0;
+            --text-primary: #0F172A;
+            --text-secondary: #334155;
+            --text-muted: #64748B;
+            --border-color: rgba(0,0,0,0.12);
+            --glass-bg: rgba(241, 245, 249, 0.85);
         }
         * { margin:0; padding:0; box-sizing:border-box; }
         body {
             font-family: var(--font-system);
             background: var(--bg-primary);
             color: var(--text-primary);
-            padding: 40px 20px;
+            line-height: 1.7;
+            transition: background-color 0.25s ease, color 0.25s ease;
+        }
+        .header {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            background: var(--glass-bg);
+            backdrop-filter: var(--glass-blur);
+            -webkit-backdrop-filter: var(--glass-blur);
+            border-bottom: 1px solid var(--border-color);
+            padding: 12px 16px;
+        }
+        .header-inner {
             max-width: 780px;
             margin: 0 auto;
-            line-height: 1.7;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+        .logo {
+            font-size: 24px;
+            font-weight: 700;
+            letter-spacing: -0.03em;
+            color: var(--text-primary);
+            display: inline-flex;
+            align-items: baseline;
+            text-decoration: none;
+            transform: skewX(-4deg);
+            user-select: none;
+            padding: 4px 8px;
+            margin: -4px -8px;
+            border-radius: 10px;
+            transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), color 0.2s ease, background-color 0.2s ease;
+        }
+        .logo .day { color: var(--accent-orange); display: inline-block; }
+        .logo .dotme { color: var(--text-secondary); font-weight: 300; font-size: 0.55em; margin-left: 0.05em; display: inline-block; }
+        .logo:hover { transform: skewX(-4deg) translateY(-1px) scale(1.03); background: rgba(249, 115, 22, 0.08); text-decoration: none; }
+        .theme-toggle {
+            background: transparent;
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-pill);
+            padding: 6px 14px;
+            color: var(--text-primary);
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 13px;
+            font-weight: 500;
+            font-family: var(--font-system);
+            transition: all 0.2s ease;
+        }
+        .theme-toggle:hover { border-color: var(--accent-orange); color: var(--accent-orange); }
+        .theme-icon-svg { width: 18px; height: 18px; display: block; flex-shrink: 0; }
+        @media (max-width: 480px) {
+            .theme-toggle { padding: 6px 10px; }
+            .theme-toggle #themeText { display: none; }
+        }
+        .container {
+            padding: 36px 20px 56px;
+            max-width: 780px;
+            margin: 0 auto;
         }
         a { color: var(--accent-orange); text-decoration: none; }
         a:hover { text-decoration: underline; }
         h1 { font-size: 32px; font-weight: 700; margin-bottom: 8px; letter-spacing: -0.02em; }
         h1 .highlight { color: var(--accent-orange); }
-        .sub { color: var(--text-muted); margin-bottom: 32px; font-size: 14px; border-bottom: 1px solid var(--border-color); padding-bottom: 16px; }
-        h2 { font-size: 20px; font-weight: 600; margin: 28px 0 12px; color: var(--text-secondary); }
-        p, li { color: var(--text-secondary); font-size: 16px; margin-bottom: 12px; }
-        ul { padding-left: 24px; margin-bottom: 20px; }
-        .back-link { display: inline-block; margin-top: 40px; color: var(--accent-orange); font-weight: 600; }
+        .sub { color: var(--text-muted); margin-bottom: 24px; font-size: 14px; border-bottom: 1px solid var(--border-color); padding-bottom: 16px; }
+        h2 { font-size: 20px; font-weight: 600; margin: 28px 0 12px; color: var(--text-primary); }
+        p { color: var(--text-secondary); font-size: 16px; margin-bottom: 12px; }
+        .back-link { display: inline-block; margin-top: 32px; color: var(--accent-orange); font-weight: 600; }
         .footer-mono { font-family: var(--font-mono); font-size: 13px; color: var(--text-muted); margin-top: 40px; border-top: 1px solid var(--border-color); padding-top: 20px; }
-        .highlight-box { background: var(--bg-secondary); border-left: 4px solid var(--accent-orange); padding: 16px 20px; border-radius: 4px; margin: 20px 0; }
+        .highlight-box { background: var(--bg-secondary); border-left: 4px solid var(--accent-orange); padding: 14px 18px; border-radius: 8px; margin: 18px 0 24px; font-size: 15px; }
     </style>
 </head>
 <body>
+    <header class="header">
+        <div class="header-inner">
+            <a href="index.html" class="logo" aria-label="Flyday.me home">
+                fly<span class="day">day</span><span class="dotme">.me</span>
+            </a>
+            <button class="theme-toggle" id="themeToggleBtn" aria-pressed="false">
+                <span id="themeIcon"></span>
+                <span id="themeText">Light</span>
+            </button>
+        </div>
+    </header>
 
-    <h1>Terms of <span class="highlight">Service</span></h1>
-    <div class="sub">Last updated: September 2026 · Flyday.me</div>
+    <main class="container">
+        <h1 id="pageTitle">Terms of <span class="highlight">Service</span></h1>
+        <div class="sub" id="subLine">Test / MVP build · December 2026 · Flyday.me</div>
 
-    <div class="highlight-box">
-        <strong>Important Legal Notice:</strong> Flyday.me is a <strong>search and comparison tool</strong>. We are not a tour operator, travel agency, or airline. We do not sell flights directly.
-    </div>
+        <div class="highlight-box" id="mvpBox">
+            <strong>Test / MVP Build:</strong> Flyday.me is an experimental search and comparison prototype, not a licensed travel agency or airline.
+        </div>
 
-    <h2>1. Acceptance of Terms</h2>
-    <p>By using Flyday.me, you agree to these Terms of Service. If you do not agree, please do not use our website.</p>
+        <h2 id="h1">1. Scope &amp; Acceptance</h2>
+        <p id="p1">This test version is for exploring weekend routes. No tickets are sold directly on Flyday.me.</p>
 
-    <h2>2. Our Service</h2>
-    <p>Flyday.me aggregates flight data from third-party providers (via the <a href="https://www.travelpayouts.com" target="_blank">Travelpayouts</a> affiliate network) to help you find cheap weekend round-trip flights. We provide you with a link to complete your booking on the partner's website (e.g., Kiwi.com).</p>
+        <h2 id="h2">2. Partner &amp; Affiliate Links</h2>
+        <p id="p2">Prices may use built-in estimates or partner feeds (Travelpayouts). Outbound links can include a referral marker without changing your price.</p>
 
-    <h2>3. Disclaimer of Liability</h2>
-    <ul>
-        <li><strong>Flight Information:</strong> Prices and availability are provided by third-party APIs. Flyday.me does not guarantee the accuracy of prices, schedules, or seat availability. Always verify the final price and conditions on the booking site before completing your purchase.</li>
-        <li><strong>Booking Responsibility:</strong> The contract for the flight is made exclusively between you and the booking partner (Kiwi.com, etc.). Flyday.me is not responsible for flight cancellations, delays, baggage issues, or any other claims related to the travel experience.</li>
-        <li><strong>Changes in Policy:</strong> We reserve the right to update these terms at any time. Continued use of the site constitutes acceptance of the updated terms.</li>
-    </ul>
+        <h2 id="h3">3. No Guarantees</h2>
+        <p id="p3">Always verify final fares and rules on the partner site (e.g. Aviasales). Flyday.me is not responsible for delays or changes.</p>
 
-    <h2>4. Affiliate Disclosure (Transparency)</h2>
-    <p>Flyday.me participates in the Travelpayouts affiliate program. This means we may earn a small commission if you click through our links and make a booking. <strong>This does not affect the price you pay</strong> — the commission is paid by the partner to us as a referral fee. We believe in full transparency and encourage you to read our <a href="/privacy">Privacy Policy</a> for more details on data handling.</p>
+        <a href="index.html" class="back-link" id="backLink">← Back to Flyday.me</a>
+        <div class="footer-mono">Flyday.me · <span style="color: var(--accent-orange);">FLYTYPE</span></div>
+    </main>
 
-    <h2>5. Prohibited Uses</h2>
-    <p>You agree not to use Flyday.me for any unlawful purpose or in any way that could damage, disable, overburden, or impair the service. Automated scraping or excessive automated requests are strictly prohibited unless explicitly authorized in writing.</p>
+    <script>
+        (function() {
+            const themeToggleBtn = document.getElementById('themeToggleBtn');
+            const themeIcon = document.getElementById('themeIcon');
+            const themeText = document.getElementById('themeText');
 
-    <h2>6. Intellectual Property</h2>
-    <p>The content, layout, design, and code of this website are protected by copyright. The "FLYTYPE" design system and the "Flyday.me" brand are our intellectual property. You may not reproduce, distribute, or create derivative works without our prior written consent.</p>
+            const sunSvg = `<svg class="theme-icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M18.66 4.93l-1.41 1.41"></path></svg>`;
+            const moonSvg = `<svg class="theme-icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path></svg>`;
 
-    <h2>7. Governing Law</h2>
-    <p>These terms are governed by the laws of the European Union (EU) and shall be interpreted in accordance with them.</p>
+            function setTheme(theme, saveManual) {
+                const isLight = theme === 'light';
+                if (isLight) {
+                    document.documentElement.setAttribute('data-theme', 'light');
+                    themeIcon.innerHTML = moonSvg;
+                    themeText.textContent = 'Dark';
+                } else {
+                    document.documentElement.removeAttribute('data-theme');
+                    themeIcon.innerHTML = sunSvg;
+                    themeText.textContent = 'Light';
+                }
+                themeToggleBtn.setAttribute('aria-pressed', String(isLight));
+                if (saveManual) {
+                    try { localStorage.setItem('flyday_theme_manual', theme); } catch (_) {}
+                }
+            }
 
-    <a href="/" class="back-link">← Back to Flyday.me</a>
-    <div class="footer-mono">Flyday.me · <span style="color: var(--accent-orange);">FLYTYPE</span></div>
+            const hour = new Date().getHours();
+            let saved = null;
+            try { saved = localStorage.getItem('flyday_theme_manual'); } catch (_) {}
+            setTheme((saved === 'light' || saved === 'dark') ? saved : ((hour >= 7 && hour < 19) ? 'light' : 'dark'), false);
 
+            themeToggleBtn.addEventListener('click', () => {
+                const isLight = document.documentElement.getAttribute('data-theme') === 'light';
+                setTheme(isLight ? 'dark' : 'light', true);
+            });
+
+            const copy = {
+                en: {
+                    title: 'Terms of <span class="highlight">Service</span>',
+                    sub: 'Test / MVP build · December 2026 · Flyday.me',
+                    mvp: '<strong>Test / MVP Build:</strong> Flyday.me is an experimental search and comparison prototype, not a licensed travel agency or airline.',
+                    h1: '1. Scope & Acceptance',
+                    p1: 'This test version is for exploring weekend routes. No tickets are sold directly on Flyday.me.',
+                    h2: '2. Partner & Affiliate Links',
+                    p2: 'Prices may use built-in estimates or partner feeds (Travelpayouts). Outbound links can include a referral marker without changing your price.',
+                    h3: '3. No Guarantees',
+                    p3: 'Always verify final fares and rules on the partner site (e.g. Aviasales). Flyday.me is not responsible for delays or changes.',
+                    back: '← Back to Flyday.me'
+                },
+                de: {
+                    title: 'Nutzungs<span class="highlight">bedingungen</span>',
+                    sub: 'Test- / MVP-Version · Dezember 2026 · Flyday.me',
+                    mvp: '<strong>Test- / MVP-Version:</strong> Flyday.me ist ein experimenteller Prototyp für Wochenendflüge, kein Reisebüro und keine Airline.',
+                    h1: '1. Geltungsbereich',
+                    p1: 'Diese Testversion dient zum Vergleichen von Strecken. Direktverkauf von Tickets findet hier nicht statt.',
+                    h2: '2. Partner- & Affiliate-Links',
+                    p2: 'Preise können Schätzwerte oder Partnerdaten (Travelpayouts) nutzen. Externe Links können eine Provision ohne Mehrpreis für dich auslösen.',
+                    h3: '3. Keine Gewähr',
+                    p3: 'Endpreise und Bedingungen bitte immer auf der Partnerseite (z. B. Aviasales) prüfen.',
+                    back: '← Zurück zu Flyday.me'
+                },
+                fr: {
+                    title: 'Conditions <span class="highlight">d’utilisation</span>',
+                    sub: 'Version test / MVP · Décembre 2026 · Flyday.me',
+                    mvp: '<strong>Version test / MVP :</strong> Flyday.me est un prototype de recherche, ni agence de voyages ni compagnie aérienne.',
+                    h1: '1. Objet',
+                    p1: 'Prototype de test pour explorer des vols week-end. Aucune vente directe de billets.',
+                    h2: '2. Liens affiliés',
+                    p2: 'Estimations locales ou données partenaires (Travelpayouts). Les liens sortants peuvent inclure un marqueur sans surcoût.',
+                    h3: '3. Absence de garantie',
+                    p3: 'Vérifiez toujours le tarif final sur le site partenaire (ex. Aviasales).',
+                    back: '← Retour à Flyday.me'
+                },
+                es: {
+                    title: 'Términos de <span class="highlight">uso</span>',
+                    sub: 'Versión de prueba / MVP · Diciembre 2026 · Flyday.me',
+                    mvp: '<strong>Versión de prueba / MVP:</strong> Flyday.me es un prototipo de búsqueda, no una agencia ni aerolínea.',
+                    h1: '1. Alcance',
+                    p1: 'Versión de prueba para explorar escapadas. No se venden vuelos directamente.',
+                    h2: '2. Enlaces de afiliados',
+                    p2: 'Puede usar estimaciones o datos de socios (Travelpayouts). Los enlaces pueden incluir referencia sin coste extra.',
+                    h3: '3. Sin garantías',
+                    p3: 'Confirma siempre precios y normas en el sitio asociado (p. ej. Aviasales).',
+                    back: '← Volver a Flyday.me'
+                },
+                it: {
+                    title: 'Termini di <span class="highlight">servizio</span>',
+                    sub: 'Build test / MVP · Dicembre 2026 · Flyday.me',
+                    mvp: '<strong>Build test / MVP:</strong> Flyday.me è un prototipo di ricerca, non un’agenzia di viaggi o compagnia aerea.',
+                    h1: '1. Ambito',
+                    p1: 'Versione di test per esplorare fughe nel weekend. Nessuna vendita diretta di biglietti.',
+                    h2: '2. Link affiliati',
+                    p2: 'Stime integrate o dati partner (Travelpayouts). I link esterni possono includere un marker senza costi extra.',
+                    h3: '3. Nessuna garanzia',
+                    p3: 'Verifica sempre tariffe e regole sul sito partner (es. Aviasales).',
+                    back: '← Torna a Flyday.me'
+                },
+                pl: {
+                    title: 'Regulamin <span class="highlight">serwisu</span>',
+                    sub: 'Wersja testowa / MVP · Grudzień 2026 · Flyday.me',
+                    mvp: '<strong>Wersja testowa / MVP:</strong> Flyday.me to prototyp wyszukiwarki, a nie biuro podróży ani linia lotnicza.',
+                    h1: '1. Zakres',
+                    p1: 'Wersja testowa do przeglądania lotów weekendowych. Brak bezpośredniej sprzedaży biletów.',
+                    h2: '2. Linki partnerskie',
+                    p2: 'Szacunki lub dane partnerów (Travelpayouts). Linki zewnętrzne mogą zawierać znacznik bez dopłaty dla Ciebie.',
+                    h3: '3. Brak gwarancji',
+                    p3: 'Ostateczną cenę i zasady zawsze sprawdzaj u partnera (np. Aviasales).',
+                    back: '← Wróć do Flyday.me'
+                }
+            };
+
+            let lang = 'en';
+            try {
+                const savedLang = localStorage.getItem('flyday_lang');
+                if (savedLang && copy[savedLang]) lang = savedLang;
+            } catch (_) {}
+
+            const tr = copy[lang];
+            document.documentElement.lang = lang;
+            document.getElementById('pageTitle').innerHTML = tr.title;
+            document.getElementById('subLine').textContent = tr.sub;
+            document.getElementById('mvpBox').innerHTML = tr.mvp;
+            document.getElementById('h1').textContent = tr.h1;
+            document.getElementById('p1').textContent = tr.p1;
+            document.getElementById('h2').textContent = tr.h2;
+            document.getElementById('p2').textContent = tr.p2;
+            document.getElementById('h3').textContent = tr.h3;
+            document.getElementById('p3').textContent = tr.p3;
+            document.getElementById('backLink').textContent = tr.back;
+        })();
+    </script>
 </body>
 </html>
