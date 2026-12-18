@@ -155,18 +155,47 @@
             font-weight: 700;
             letter-spacing: -0.03em;
             color: var(--text-primary);
-            display: flex;
+            display: inline-flex;
             align-items: baseline;
             text-decoration: none;
             transform: skewX(-4deg);
             user-select: none;
+            cursor: pointer;
+            padding: 4px 8px;
+            margin: -4px -8px;
+            border-radius: 10px;
+            transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), color 0.2s ease, background-color 0.2s ease;
         }
-        .logo .day { color: var(--accent-orange); }
+        .logo .day {
+            color: var(--accent-orange);
+            transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), color 0.2s ease;
+            display: inline-block;
+        }
         .logo .dotme {
             color: var(--text-secondary);
             font-weight: 300;
             font-size: 0.55em;
             margin-left: 0.05em;
+            transition: color 0.2s ease, transform 0.2s ease;
+            display: inline-block;
+        }
+        .logo:hover {
+            transform: skewX(-4deg) translateY(-1px) scale(1.03);
+            background: rgba(249, 115, 22, 0.08);
+        }
+        .logo:hover .day {
+            color: var(--accent-orange-hover);
+            transform: translateX(1px);
+        }
+        .logo:hover .dotme {
+            color: var(--text-primary);
+        }
+        .logo:active {
+            transform: skewX(-4deg) scale(0.95);
+        }
+        .logo:focus-visible {
+            outline: 2px solid var(--accent-orange);
+            outline-offset: 2px;
         }
 
         .theme-toggle {
@@ -690,7 +719,7 @@
     <div class="main-wrapper">
         <header class="header">
             <div class="header-inner">
-                <a href="#" class="logo" aria-label="Flyday.me home">
+                <a href="/" class="logo" id="homeLogoLink" aria-label="Flyday.me home — refresh page" title="Home / Refresh">
                     fly<span class="day">day</span><span class="dotme">.me</span>
                 </a>
                 <div class="header-actions">
@@ -900,6 +929,17 @@
             // Якщо залишити порожнім '', сайт без помилок покаже перевірений каталог реальних європейських напрямків
             // і підставить реальні дати найближчого вікенду та твій маркер 773181 у пошук Aviasales.
             const LIVE_API_PROXY_URL = '';
+
+            const homeLogoLink = document.getElementById('homeLogoLink');
+            if (homeLogoLink) {
+                homeLogoLink.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    homeLogoLink.style.transform = 'skewX(-4deg) scale(0.93)';
+                    setTimeout(() => {
+                        window.location.assign(window.location.pathname + window.location.search);
+                    }, 90);
+                });
+            }
 
             const themeToggleBtn = document.getElementById('themeToggleBtn');
             const themeIcon = document.getElementById('themeIcon');
@@ -1294,69 +1334,109 @@
                 return Math.abs(h);
             }
 
-            // Формує реалістичний список напрямків виключно з обраного аеропорту (state.selectedCode),
-            // відсортований від меншого до більшого та відфільтрований за бюджетом повзунка.
-            function buildCatalogForOrigin(originCode, maxBudget) {
-                const isMajorHub = majorHubCodes.has(originCode);
-                const hubMultiplier = isMajorHub ? 0.94 : 1.12;
-                const timeFactor = computeSeasonalAndLeadFactor(weekend.fridayStr);
-                const weekSeed = deterministicHash(`${originCode}:${weekend.fridayStr}`);
+            // Кластери близько розташованих аеропортів — щоб не пропонувати абсурд на кшталт STR -> FKB або MUC -> FMM
+            const nearbyExclusionClusters = [
+                ['STR', 'FKB', 'MUC', 'FMM', 'ZRH', 'BSL'],
+                ['FRA', 'CGN', 'DUS', 'DTM', 'LUX'],
+                ['BER', 'LEJ', 'HAM', 'BRE', 'HAJ'],
+                ['LON', 'LHR', 'LGW', 'STN', 'LTN'],
+                ['PAR', 'CDG', 'ORY', 'BRU', 'CRL'],
+                ['ROM', 'FCO'],
+                ['MIL', 'MXP', 'BGY', 'VCE', 'BLQ'],
+                ['IST', 'SAW'],
+                ['WAW', 'WMI', 'KRK', 'KTW', 'WRO', 'POZ'],
+                ['AMS', 'EIN', 'RTM', 'BRU']
+            ];
 
-                const sameCityAirportMap = {
-                    'WAW': ['WAW', 'WMI'],
-                    'WMI': ['WAW', 'WMI'],
-                    'LON': ['LON', 'LHR', 'LGW', 'STN', 'LTN'],
-                    'LHR': ['LON', 'LHR', 'LGW', 'STN', 'LTN'],
-                    'LGW': ['LON', 'LHR', 'LGW', 'STN', 'LTN'],
-                    'STN': ['LON', 'LHR', 'LGW', 'STN', 'LTN'],
-                    'LTN': ['LON', 'LHR', 'LGW', 'STN', 'LTN'],
-                    'PAR': ['PAR', 'CDG', 'ORY'],
-                    'CDG': ['PAR', 'CDG', 'ORY'],
-                    'ORY': ['PAR', 'CDG', 'ORY'],
-                    'ROM': ['ROM', 'FCO'],
-                    'FCO': ['ROM', 'FCO'],
-                    'MIL': ['MIL', 'MXP', 'BGY'],
-                    'MXP': ['MIL', 'MXP', 'BGY'],
-                    'BGY': ['MIL', 'MXP', 'BGY'],
-                    'IST': ['IST', 'SAW'],
-                    'SAW': ['IST', 'SAW']
-                };
-                const excludedCodes = new Set(sameCityAirportMap[originCode] || [originCode]);
+            function getExcludedDestinations(originCode) {
+                const excluded = new Set([originCode]);
+                for (const cluster of nearbyExclusionClusters) {
+                    if (cluster.includes(originCode)) {
+                        cluster.forEach(code => excluded.add(code));
+                    }
+                }
+                return excluded;
+            }
 
-                const allForOrigin = europeanDestinations
+            async function fetchLiveWeekendPrices(originCode, departDate, returnDate) {
+                if (!LIVE_API_PROXY_URL) return null;
+                const cacheKey = `flyday_live_${originCode}_${departDate}_${returnDate}`;
+                try {
+                    const cached = sessionStorage.getItem(cacheKey);
+                    if (cached) {
+                        const parsed = JSON.parse(cached);
+                        if (Date.now() - parsed.ts < 15 * 60 * 1000) return parsed.data;
+                    }
+                    const url = `${LIVE_API_PROXY_URL}?origin=${encodeURIComponent(originCode)}&depart_date=${encodeURIComponent(departDate)}&return_date=${encodeURIComponent(returnDate)}`;
+                    const res = await fetch(url, { headers: { 'Accept': 'application/json' } });
+                    if (!res.ok) return null;
+                    const payload = await res.json();
+                    if (!payload || !payload.data) return null;
+                    sessionStorage.setItem(cacheKey, JSON.stringify({ ts: Date.now(), data: payload.data }));
+                    return payload.data;
+                } catch (_) {
+                    return null;
+                }
+            }
+
+            // Формує список напрямків для обраного аеропорту:
+            // - ріже сусідні/абсурдні точки (STR -> FKB тощо),
+            // - якщо підключений LIVE_API_PROXY_URL, підтягує реальні ціни з API,
+            // - без API не малює фейкову «гарячу ціну», а дає чесні ідеї для перевірки на Aviasales.
+            function buildCatalogForOrigin(originCode, maxBudget, liveDataMap = null) {
+                const excludedCodes = getExcludedDestinations(originCode);
+                const budgetLimit = typeof maxBudget === 'number' && maxBudget > 0 ? maxBudget : 300;
+
+                const candidates = europeanDestinations
                     .filter(dest => !excludedCodes.has(dest.iata))
-                    .map((dest, idx) => {
-                        const routeHash = deterministicHash(`${originCode}->${dest.iata}:${weekend.fridayStr}`);
-                        const jitterPct = ((routeHash % 23) - 10) / 100; // від -10% до +12%
-                        const rawPrice = dest.baseRoundTrip * hubMultiplier * timeFactor * (1 + jitterPct);
-                        // Округлюємо до реалістичних «квиточних» сум (наприклад кратно 1 або 2 євро)
-                        const price = Math.max(75, Math.round(rawPrice + ((weekSeed + idx) % 3)));
-
+                    .map(dest => {
+                        const liveEntry = liveDataMap && liveDataMap[dest.iata];
+                        if (liveEntry && typeof liveEntry.price === 'number') {
+                            return {
+                                ...dest,
+                                origin: originCode,
+                                price: Math.round(liveEntry.price),
+                                link: liveEntry.link || null,
+                                isLive: true,
+                                hot: false
+                            };
+                        }
                         return {
                             ...dest,
                             origin: originCode,
-                            price: price,
+                            price: null,
+                            isLive: false,
                             hot: false
                         };
-                    })
-                    .sort((a, b) => a.price - b.price);
+                    });
 
-                const budgetLimit = typeof maxBudget === 'number' && maxBudget > 0 ? maxBudget : 300;
-                const filtered = allForOrigin.filter(item => item.price <= budgetLimit);
+                const filtered = liveDataMap
+                    ? candidates.filter(item => item.isLive && item.price <= budgetLimit).sort((a, b) => a.price - b.price)
+                    : candidates;
 
                 return filtered.map((item, idx) => ({
                     ...item,
-                    hot: idx === 0
+                    hot: Boolean(item.isLive && idx === 0)
                 }));
             }
 
-            function refreshResultsForCurrentOrigin(shouldScroll = false) {
+            let refreshToken = 0;
+            async function refreshResultsForCurrentOrigin(shouldScroll = false) {
+                const token = ++refreshToken;
                 syncOriginFromInput();
                 updateDateHeader();
                 state.maxPrice = parseInt(priceSlider.value, 10) || 180;
 
-                const catalogList = buildCatalogForOrigin(state.selectedCode, state.maxPrice);
-                resultsTitle.textContent = `${t.resultsTitle} · ${state.selectedCode} · ${t.upTo} €${state.maxPrice}`;
+                const liveDataMap = await fetchLiveWeekendPrices(
+                    state.selectedCode,
+                    weekend.fridayStr.slice(0, 7),
+                    weekend.sundayStr.slice(0, 7)
+                );
+                if (token !== refreshToken) return;
+
+                const catalogList = buildCatalogForOrigin(state.selectedCode, state.maxPrice, liveDataMap);
+                const modeLabel = liveDataMap ? 'Live API' : 'Ideas (verify price)';
+                resultsTitle.textContent = `${t.resultsTitle} · ${state.selectedCode} · ${modeLabel}`;
                 renderFlights(catalogList);
                 if (shouldScroll) {
                     document.querySelector('.results-section')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -1487,9 +1567,9 @@
                 flights.forEach((f) => {
                     const hotBadge = f.hot ? `<div class="hot-deal">${t.hotDeal}</div>` : '';
                     const bookUrl = buildBookingUrl(f.iata, f.link);
-                    const priceLabel = typeof f.price === 'number' && f.price > 0
+                    const priceLabel = f.isLive && typeof f.price === 'number' && f.price > 0
                         ? `€${f.price} <span class="roundtrip">${t.roundTrip}</span>`
-                        : `<span class="roundtrip">Live on Aviasales</span>`;
+                        : `<span class="roundtrip">Check live fare</span>`;
                     html += `
                         <div class="flight-card">
                             ${hotBadge}
