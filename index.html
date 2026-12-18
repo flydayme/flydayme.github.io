@@ -285,19 +285,47 @@
             flex-shrink: 0;
         }
 
+        .input-wrap {
+            position: relative;
+            width: 100%;
+            display: flex;
+            align-items: center;
+        }
         .origin-input {
             width: 100%;
             min-height: var(--touch-ideal);
             background: var(--bg-primary);
             border: 1px solid var(--border-color);
             border-radius: var(--radius-button);
-            padding: 0 var(--space-16);
+            padding: 0 48px 0 var(--space-16);
             color: var(--text-primary);
             font-family: var(--font-system);
             font-size: 16px;
             font-weight: 500;
             outline: none;
             transition: border-color 0.2s, background-color 0.3s;
+        }
+        .clear-input-btn {
+            position: absolute;
+            right: 4px;
+            width: 40px;
+            height: 40px;
+            border: none;
+            background: transparent;
+            color: var(--text-muted);
+            font-size: 20px;
+            line-height: 1;
+            border-radius: 10px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: color 0.15s, background-color 0.15s;
+        }
+        .clear-input-btn:hover,
+        .clear-input-btn:active {
+            color: var(--text-primary);
+            background: rgba(255, 255, 255, 0.08);
         }
         .origin-input:focus { border-color: var(--accent-orange); }
         .origin-input::placeholder { color: var(--text-muted); font-weight: 400; }
@@ -749,13 +777,16 @@
                         </svg>
                         Departure City
                     </label>
-                    <input type="text"
-                           id="originInput"
-                           class="origin-input"
-                           placeholder="Type city (e.g. Berlin, London)"
-                           value="London (LON)"
-                           autocomplete="off"
-                           spellcheck="false" />
+                    <div class="input-wrap">
+                        <input type="text"
+                               id="originInput"
+                               class="origin-input"
+                               placeholder="Type city (e.g. Stuttgart, London)"
+                               value="London (LON)"
+                               autocomplete="off"
+                               spellcheck="false" />
+                        <button type="button" id="clearOriginBtn" class="clear-input-btn" aria-label="Clear city">&times;</button>
+                    </div>
                     <div class="autocomplete-dropdown" id="autocompleteDropdown"></div>
                 </div>
 
@@ -956,7 +987,7 @@
                 <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path>
             </svg>`;
 
-            function setTheme(theme) {
+            function setTheme(theme, saveManual = false) {
                 if (theme === 'light') {
                     document.documentElement.setAttribute('data-theme', 'light');
                     themeIcon.innerHTML = moonSvg;
@@ -966,11 +997,29 @@
                     themeIcon.innerHTML = sunSvg;
                     themeText.textContent = 'Light';
                 }
+                if (saveManual) {
+                    try { localStorage.setItem('flyday_theme_manual', theme); } catch (_) {}
+                }
             }
+
+            function getAutoThemeByTime() {
+                const hour = new Date().getHours();
+                return (hour >= 7 && hour < 19) ? 'light' : 'dark';
+            }
+
+            (function initTheme() {
+                let saved = null;
+                try { saved = localStorage.getItem('flyday_theme_manual'); } catch (_) {}
+                if (saved === 'light' || saved === 'dark') {
+                    setTheme(saved, false);
+                } else {
+                    setTheme(getAutoThemeByTime(), false);
+                }
+            })();
 
             themeToggleBtn.addEventListener('click', () => {
                 const currentTheme = document.documentElement.getAttribute('data-theme');
-                setTheme(currentTheme === 'light' ? 'dark' : 'light');
+                setTheme(currentTheme === 'light' ? 'dark' : 'light', true);
             });
 
             function formatAviasalesDate(d) {
@@ -1114,9 +1163,8 @@
                 }
             };
 
-            const userLang = (navigator.language || navigator.userLanguage || 'en').slice(0, 2).toLowerCase();
-            const lang = i18n[userLang] ? userLang : 'en';
-            const t = i18n[lang];
+            const lang = 'en';
+            const t = i18n.en;
 
             document.getElementById('heroTitle').innerHTML = `${t.heroTitle}<span class="highlight">${t.titleHighlight}</span>`;
             document.getElementById('heroSub').textContent = t.heroSub;
@@ -1134,111 +1182,111 @@
 
             const airportsDatabase = [
                 // Germany
-                { city: 'Berlin', country: 'Germany', name: 'Brandenburg', code: 'BER' },
-                { city: 'Frankfurt', country: 'Germany', name: 'Frankfurt Airport', code: 'FRA' },
-                { city: 'Munich', country: 'Germany', name: 'Franz Josef Strauss', code: 'MUC' },
-                { city: 'Hamburg', country: 'Germany', name: 'Hamburg Airport', code: 'HAM' },
-                { city: 'Düsseldorf', country: 'Germany', name: 'Düsseldorf Airport', code: 'DUS' },
-                { city: 'Cologne', country: 'Germany', name: 'Cologne Bonn', code: 'CGN' },
-                { city: 'Stuttgart', country: 'Germany', name: 'Stuttgart Airport', code: 'STR' },
-                { city: 'Hanover', country: 'Germany', name: 'Hannover Airport', code: 'HAJ' },
-                { city: 'Nuremberg', country: 'Germany', name: 'Nuremberg Airport', code: 'NUE' },
-                { city: 'Leipzig', country: 'Germany', name: 'Leipzig/Halle', code: 'LEJ' },
-                { city: 'Dortmund', country: 'Germany', name: 'Dortmund Airport', code: 'DTM' },
-                { city: 'Memmingen', country: 'Germany', name: 'Allgäu Airport', code: 'FMM' },
-                { city: 'Bremen', country: 'Germany', name: 'Bremen Airport', code: 'BRE' },
-                { city: 'Karlsruhe / Baden-Baden', country: 'Germany', name: 'Baden Airpark', code: 'FKB' },
+                { city: 'Berlin', country: 'Germany', name: 'Brandenburg', code: 'BER', lat: 52.3667, lon: 13.5033 },
+                { city: 'Frankfurt', country: 'Germany', name: 'Frankfurt Airport', code: 'FRA', lat: 50.0379, lon: 8.5622 },
+                { city: 'Munich', country: 'Germany', name: 'Franz Josef Strauss', code: 'MUC', lat: 48.3537, lon: 11.775 },
+                { city: 'Hamburg', country: 'Germany', name: 'Hamburg Airport', code: 'HAM', lat: 53.6304, lon: 9.9882 },
+                { city: 'Düsseldorf', country: 'Germany', name: 'Düsseldorf Airport', code: 'DUS', lat: 51.2895, lon: 6.7668 },
+                { city: 'Cologne', country: 'Germany', name: 'Cologne Bonn', code: 'CGN', lat: 50.8659, lon: 7.1427 },
+                { city: 'Stuttgart', country: 'Germany', name: 'Stuttgart Airport', code: 'STR', lat: 48.6899, lon: 9.222 },
+                { city: 'Hanover', country: 'Germany', name: 'Hannover Airport', code: 'HAJ', lat: 52.4611, lon: 9.6851 },
+                { city: 'Nuremberg', country: 'Germany', name: 'Nuremberg Airport', code: 'NUE', lat: 49.4987, lon: 11.0669 },
+                { city: 'Leipzig', country: 'Germany', name: 'Leipzig/Halle', code: 'LEJ', lat: 51.4614, lon: 12.2264 },
+                { city: 'Dortmund', country: 'Germany', name: 'Dortmund Airport', code: 'DTM', lat: 51.5183, lon: 7.6122 },
+                { city: 'Memmingen', country: 'Germany', name: 'Allgäu Airport', code: 'FMM', lat: 47.9888, lon: 10.2395 },
+                { city: 'Bremen', country: 'Germany', name: 'Bremen Airport', code: 'BRE', lat: 53.0475, lon: 8.7867 },
+                { city: 'Karlsruhe / Baden-Baden', country: 'Germany', name: 'Baden Airpark', code: 'FKB', lat: 48.7794, lon: 8.0805 },
 
                 // United Kingdom & Ireland
-                { city: 'London', country: 'United Kingdom', name: 'All Airports', code: 'LON' },
-                { city: 'London Heathrow', country: 'United Kingdom', name: 'Heathrow', code: 'LHR' },
-                { city: 'London Gatwick', country: 'United Kingdom', name: 'Gatwick', code: 'LGW' },
-                { city: 'London Stansted', country: 'United Kingdom', name: 'Stansted', code: 'STN' },
-                { city: 'London Luton', country: 'United Kingdom', name: 'Luton', code: 'LTN' },
-                { city: 'Manchester', country: 'United Kingdom', name: 'Manchester Airport', code: 'MAN' },
-                { city: 'Edinburgh', country: 'United Kingdom', name: 'Edinburgh Airport', code: 'EDI' },
-                { city: 'Birmingham', country: 'United Kingdom', name: 'Birmingham Airport', code: 'BHX' },
-                { city: 'Bristol', country: 'United Kingdom', name: 'Bristol Airport', code: 'BRS' },
-                { city: 'Glasgow', country: 'United Kingdom', name: 'Glasgow Airport', code: 'GLA' },
-                { city: 'Dublin', country: 'Ireland', name: 'Dublin Airport', code: 'DUB' },
+                { city: 'London', country: 'United Kingdom', name: 'All Airports', code: 'LON', lat: 51.5074, lon: -0.1278 },
+                { city: 'London Heathrow', country: 'United Kingdom', name: 'Heathrow', code: 'LHR', lat: 51.47, lon: -0.4543 },
+                { city: 'London Gatwick', country: 'United Kingdom', name: 'Gatwick', code: 'LGW', lat: 51.1537, lon: -0.1821 },
+                { city: 'London Stansted', country: 'United Kingdom', name: 'Stansted', code: 'STN', lat: 51.885, lon: 0.235 },
+                { city: 'London Luton', country: 'United Kingdom', name: 'Luton', code: 'LTN', lat: 51.8747, lon: -0.3683 },
+                { city: 'Manchester', country: 'United Kingdom', name: 'Manchester Airport', code: 'MAN', lat: 53.3537, lon: -2.275 },
+                { city: 'Edinburgh', country: 'United Kingdom', name: 'Edinburgh Airport', code: 'EDI', lat: 55.9508, lon: -3.3615 },
+                { city: 'Birmingham', country: 'United Kingdom', name: 'Birmingham Airport', code: 'BHX', lat: 52.4539, lon: -1.748 },
+                { city: 'Bristol', country: 'United Kingdom', name: 'Bristol Airport', code: 'BRS', lat: 51.3827, lon: -2.7191 },
+                { city: 'Glasgow', country: 'United Kingdom', name: 'Glasgow Airport', code: 'GLA', lat: 55.8642, lon: -4.4331 },
+                { city: 'Dublin', country: 'Ireland', name: 'Dublin Airport', code: 'DUB', lat: 53.4264, lon: -6.2499 },
 
                 // France & Benelux & Switzerland
-                { city: 'Paris', country: 'France', name: 'Charles de Gaulle & Orly', code: 'PAR' },
-                { city: 'Paris Charles de Gaulle', country: 'France', name: 'Roissy', code: 'CDG' },
-                { city: 'Paris Orly', country: 'France', name: 'Orly', code: 'ORY' },
-                { city: 'Nice', country: 'France', name: 'Côte d’Azur', code: 'NCE' },
-                { city: 'Lyon', country: 'France', name: 'Saint-Exupéry', code: 'LYS' },
-                { city: 'Marseille', country: 'France', name: 'Provence', code: 'MRS' },
-                { city: 'Toulouse', country: 'France', name: 'Blagnac', code: 'TLS' },
-                { city: 'Amsterdam', country: 'Netherlands', name: 'Schiphol', code: 'AMS' },
-                { city: 'Eindhoven', country: 'Netherlands', name: 'Eindhoven Airport', code: 'EIN' },
-                { city: 'Rotterdam', country: 'Netherlands', name: 'Rotterdam The Hague', code: 'RTM' },
-                { city: 'Brussels', country: 'Belgium', name: 'Brussels Airport', code: 'BRU' },
-                { city: 'Charleroi', country: 'Belgium', name: 'Brussels South', code: 'CRL' },
-                { city: 'Zurich', country: 'Switzerland', name: 'Zurich Airport', code: 'ZRH' },
-                { city: 'Geneva', country: 'Switzerland', name: 'Geneva Cointrin', code: 'GVA' },
-                { city: 'Basel', country: 'Switzerland', name: 'EuroAirport Basel-Mulhouse', code: 'BSL' },
+                { city: 'Paris', country: 'France', name: 'Charles de Gaulle & Orly', code: 'PAR', lat: 48.8566, lon: 2.3522 },
+                { city: 'Paris Charles de Gaulle', country: 'France', name: 'Roissy', code: 'CDG', lat: 49.0097, lon: 2.5479 },
+                { city: 'Paris Orly', country: 'France', name: 'Orly', code: 'ORY', lat: 48.7262, lon: 2.3652 },
+                { city: 'Nice', country: 'France', name: 'Côte d’Azur', code: 'NCE', lat: 43.6584, lon: 7.2159 },
+                { city: 'Lyon', country: 'France', name: 'Saint-Exupéry', code: 'LYS', lat: 45.7256, lon: 5.0811 },
+                { city: 'Marseille', country: 'France', name: 'Provence', code: 'MRS', lat: 43.4367, lon: 5.215 },
+                { city: 'Toulouse', country: 'France', name: 'Blagnac', code: 'TLS', lat: 43.6291, lon: 1.3638 },
+                { city: 'Amsterdam', country: 'Netherlands', name: 'Schiphol', code: 'AMS', lat: 52.3105, lon: 4.7683 },
+                { city: 'Eindhoven', country: 'Netherlands', name: 'Eindhoven Airport', code: 'EIN', lat: 51.4501, lon: 5.3745 },
+                { city: 'Rotterdam', country: 'Netherlands', name: 'Rotterdam The Hague', code: 'RTM', lat: 51.9569, lon: 4.4372 },
+                { city: 'Brussels', country: 'Belgium', name: 'Brussels Airport', code: 'BRU', lat: 50.9014, lon: 4.4844 },
+                { city: 'Charleroi', country: 'Belgium', name: 'Brussels South', code: 'CRL', lat: 50.4592, lon: 4.4538 },
+                { city: 'Zurich', country: 'Switzerland', name: 'Zurich Airport', code: 'ZRH', lat: 47.4582, lon: 8.5555 },
+                { city: 'Geneva', country: 'Switzerland', name: 'Geneva Cointrin', code: 'GVA', lat: 46.237, lon: 6.1092 },
+                { city: 'Basel', country: 'Switzerland', name: 'EuroAirport Basel-Mulhouse', code: 'BSL', lat: 47.5982, lon: 7.5296 },
 
                 // Spain & Portugal
-                { city: 'Madrid', country: 'Spain', name: 'Adolfo Suárez Madrid-Barajas', code: 'MAD' },
-                { city: 'Barcelona', country: 'Spain', name: 'El Prat', code: 'BCN' },
-                { city: 'Palma de Mallorca', country: 'Spain', name: 'Palma Airport', code: 'PMI' },
-                { city: 'Malaga', country: 'Spain', name: 'Costa del Sol', code: 'AGP' },
-                { city: 'Alicante', country: 'Spain', name: 'Alicante-Elche', code: 'ALC' },
-                { city: 'Valencia', country: 'Spain', name: 'Valencia Airport', code: 'VLC' },
-                { city: 'Seville', country: 'Spain', name: 'San Pablo', code: 'SVQ' },
-                { city: 'Lisbon', country: 'Portugal', name: 'Humberto Delgado', code: 'LIS' },
-                { city: 'Porto', country: 'Portugal', name: 'Francisco Sá Carneiro', code: 'OPO' },
-                { city: 'Faro', country: 'Portugal', name: 'Algarve Airport', code: 'FAO' },
+                { city: 'Madrid', country: 'Spain', name: 'Adolfo Suárez Madrid-Barajas', code: 'MAD', lat: 40.4983, lon: -3.5676 },
+                { city: 'Barcelona', country: 'Spain', name: 'El Prat', code: 'BCN', lat: 41.2974, lon: 2.0833 },
+                { city: 'Palma de Mallorca', country: 'Spain', name: 'Palma Airport', code: 'PMI', lat: 39.5517, lon: 2.7388 },
+                { city: 'Malaga', country: 'Spain', name: 'Costa del Sol', code: 'AGP', lat: 36.6749, lon: -4.4991 },
+                { city: 'Alicante', country: 'Spain', name: 'Alicante-Elche', code: 'ALC', lat: 38.2822, lon: -0.5582 },
+                { city: 'Valencia', country: 'Spain', name: 'Valencia Airport', code: 'VLC', lat: 39.4893, lon: -0.4816 },
+                { city: 'Seville', country: 'Spain', name: 'San Pablo', code: 'SVQ', lat: 37.418, lon: -5.8931 },
+                { city: 'Lisbon', country: 'Portugal', name: 'Humberto Delgado', code: 'LIS', lat: 38.7742, lon: -9.1342 },
+                { city: 'Porto', country: 'Portugal', name: 'Francisco Sá Carneiro', code: 'OPO', lat: 41.2481, lon: -8.6814 },
+                { city: 'Faro', country: 'Portugal', name: 'Algarve Airport', code: 'FAO', lat: 37.0144, lon: -7.9659 },
 
                 // Italy & Greece & Malta & Cyprus
-                { city: 'Rome', country: 'Italy', name: 'Fiumicino & Ciampino', code: 'ROM' },
-                { city: 'Rome Fiumicino', country: 'Italy', name: 'Leonardo da Vinci', code: 'FCO' },
-                { city: 'Milan', country: 'Italy', name: 'Malpensa, Linate & Bergamo', code: 'MIL' },
-                { city: 'Milan Malpensa', country: 'Italy', name: 'Malpensa', code: 'MXP' },
-                { city: 'Bergamo / Milan', country: 'Italy', name: 'Orio al Serio', code: 'BGY' },
-                { city: 'Venice', country: 'Italy', name: 'Marco Polo', code: 'VCE' },
-                { city: 'Naples', country: 'Italy', name: 'Naples International', code: 'NAP' },
-                { city: 'Bologna', country: 'Italy', name: 'Guglielmo Marconi', code: 'BLQ' },
-                { city: 'Catania', country: 'Italy', name: 'Fontanarossa', code: 'CTA' },
-                { city: 'Palermo', country: 'Italy', name: 'Falcone Borsellino', code: 'PMO' },
-                { city: 'Athens', country: 'Greece', name: 'Eleftherios Venizelos', code: 'ATH' },
-                { city: 'Thessaloniki', country: 'Greece', name: 'Macedonia Airport', code: 'SKG' },
-                { city: 'Heraklion', country: 'Greece', name: 'Nikos Kazantzakis (Crete)', code: 'HER' },
-                { city: 'Malta', country: 'Malta', name: 'Malta International', code: 'MLA' },
-                { city: 'Larnaca', country: 'Cyprus', name: 'Larnaca International', code: 'LCA' },
+                { city: 'Rome', country: 'Italy', name: 'Fiumicino & Ciampino', code: 'ROM', lat: 41.8003, lon: 12.2389 },
+                { city: 'Rome Fiumicino', country: 'Italy', name: 'Leonardo da Vinci', code: 'FCO', lat: 41.8003, lon: 12.2389 },
+                { city: 'Milan', country: 'Italy', name: 'Malpensa, Linate & Bergamo', code: 'MIL', lat: 45.6306, lon: 8.7281 },
+                { city: 'Milan Malpensa', country: 'Italy', name: 'Malpensa', code: 'MXP', lat: 45.6306, lon: 8.7281 },
+                { city: 'Bergamo / Milan', country: 'Italy', name: 'Orio al Serio', code: 'BGY', lat: 45.6739, lon: 9.7042 },
+                { city: 'Venice', country: 'Italy', name: 'Marco Polo', code: 'VCE', lat: 45.5053, lon: 12.3519 },
+                { city: 'Naples', country: 'Italy', name: 'Naples International', code: 'NAP', lat: 40.886, lon: 14.2908 },
+                { city: 'Bologna', country: 'Italy', name: 'Guglielmo Marconi', code: 'BLQ', lat: 44.5354, lon: 11.2887 },
+                { city: 'Catania', country: 'Italy', name: 'Fontanarossa', code: 'CTA', lat: 37.4668, lon: 15.0664 },
+                { city: 'Palermo', country: 'Italy', name: 'Falcone Borsellino', code: 'PMO', lat: 38.176, lon: 13.091 },
+                { city: 'Athens', country: 'Greece', name: 'Eleftherios Venizelos', code: 'ATH', lat: 37.9364, lon: 23.9445 },
+                { city: 'Thessaloniki', country: 'Greece', name: 'Macedonia Airport', code: 'SKG', lat: 40.5197, lon: 22.9709 },
+                { city: 'Heraklion', country: 'Greece', name: 'Nikos Kazantzakis (Crete)', code: 'HER', lat: 35.3397, lon: 25.1803 },
+                { city: 'Malta', country: 'Malta', name: 'Malta International', code: 'MLA', lat: 35.8575, lon: 14.4775 },
+                { city: 'Larnaca', country: 'Cyprus', name: 'Larnaca International', code: 'LCA', lat: 34.8751, lon: 33.6249 },
 
                 // Austria, Central & Eastern Europe, Baltics
-                { city: 'Vienna', country: 'Austria', name: 'Schwechat', code: 'VIE' },
-                { city: 'Prague', country: 'Czech Republic', name: 'Václav Havel', code: 'PRG' },
-                { city: 'Warsaw', country: 'Poland', name: 'Chopin Airport', code: 'WAW' },
-                { city: 'Warsaw Modlin', country: 'Poland', name: 'Modlin', code: 'WMI' },
-                { city: 'Krakow', country: 'Poland', name: 'John Paul II', code: 'KRK' },
-                { city: 'Gdansk', country: 'Poland', name: 'Lech Wałęsa', code: 'GDN' },
-                { city: 'Wroclaw', country: 'Poland', name: 'Copernicus Airport', code: 'WRO' },
-                { city: 'Katowice', country: 'Poland', name: 'Pyrzowice', code: 'KTW' },
-                { city: 'Poznan', country: 'Poland', name: 'Ławica', code: 'POZ' },
-                { city: 'Budapest', country: 'Hungary', name: 'Ferenc Liszt', code: 'BUD' },
-                { city: 'Bucharest', country: 'Romania', name: 'Henri Coandă', code: 'OTP' },
-                { city: 'Sofia', country: 'Bulgaria', name: 'Sofia Airport', code: 'SOF' },
-                { city: 'Belgrade', country: 'Serbia', name: 'Nikola Tesla', code: 'BEG' },
-                { city: 'Zagreb', country: 'Croatia', name: 'Franjo Tuđman', code: 'ZAG' },
-                { city: 'Split', country: 'Croatia', name: 'Split Airport', code: 'SPU' },
-                { city: 'Tirana', country: 'Albania', name: 'Nënë Tereza', code: 'TIA' },
-                { city: 'Riga', country: 'Latvia', name: 'Riga International', code: 'RIX' },
-                { city: 'Vilnius', country: 'Lithuania', name: 'Vilnius Airport', code: 'VNO' },
-                { city: 'Tallinn', country: 'Estonia', name: 'Lennart Meri', code: 'TLL' },
+                { city: 'Vienna', country: 'Austria', name: 'Schwechat', code: 'VIE', lat: 48.1103, lon: 16.5697 },
+                { city: 'Prague', country: 'Czech Republic', name: 'Václav Havel', code: 'PRG', lat: 50.1008, lon: 14.26 },
+                { city: 'Warsaw', country: 'Poland', name: 'Chopin Airport', code: 'WAW', lat: 52.1657, lon: 20.9671 },
+                { city: 'Warsaw Modlin', country: 'Poland', name: 'Modlin', code: 'WMI', lat: 52.4511, lon: 20.6518 },
+                { city: 'Krakow', country: 'Poland', name: 'John Paul II', code: 'KRK', lat: 50.0777, lon: 19.7848 },
+                { city: 'Gdansk', country: 'Poland', name: 'Lech Wałęsa', code: 'GDN', lat: 54.3776, lon: 18.4662 },
+                { city: 'Wroclaw', country: 'Poland', name: 'Copernicus Airport', code: 'WRO', lat: 51.1027, lon: 16.8858 },
+                { city: 'Katowice', country: 'Poland', name: 'Pyrzowice', code: 'KTW', lat: 50.4743, lon: 19.08 },
+                { city: 'Poznan', country: 'Poland', name: 'Ławica', code: 'POZ', lat: 52.421, lon: 16.8263 },
+                { city: 'Budapest', country: 'Hungary', name: 'Ferenc Liszt', code: 'BUD', lat: 47.4298, lon: 19.2611 },
+                { city: 'Bucharest', country: 'Romania', name: 'Henri Coandă', code: 'OTP', lat: 44.5711, lon: 26.085 },
+                { city: 'Sofia', country: 'Bulgaria', name: 'Sofia Airport', code: 'SOF', lat: 42.6952, lon: 23.4062 },
+                { city: 'Belgrade', country: 'Serbia', name: 'Nikola Tesla', code: 'BEG', lat: 44.8184, lon: 20.3091 },
+                { city: 'Zagreb', country: 'Croatia', name: 'Franjo Tuđman', code: 'ZAG', lat: 45.7429, lon: 16.0688 },
+                { city: 'Split', country: 'Croatia', name: 'Split Airport', code: 'SPU', lat: 43.5389, lon: 16.298 },
+                { city: 'Tirana', country: 'Albania', name: 'Nënë Tereza', code: 'TIA', lat: 41.4147, lon: 19.7206 },
+                { city: 'Riga', country: 'Latvia', name: 'Riga International', code: 'RIX', lat: 56.9236, lon: 23.9711 },
+                { city: 'Vilnius', country: 'Lithuania', name: 'Vilnius Airport', code: 'VNO', lat: 54.6341, lon: 25.2858 },
+                { city: 'Tallinn', country: 'Estonia', name: 'Lennart Meri', code: 'TLL', lat: 59.4133, lon: 24.8328 },
 
                 // Nordics & Turkey
-                { city: 'Stockholm', country: 'Sweden', name: 'Arlanda', code: 'ARN' },
-                { city: 'Gothenburg', country: 'Sweden', name: 'Landvetter', code: 'GOT' },
-                { city: 'Copenhagen', country: 'Denmark', name: 'Kastrup', code: 'CPH' },
-                { city: 'Oslo', country: 'Norway', name: 'Gardermoen', code: 'OSL' },
-                { city: 'Helsinki', country: 'Finland', name: 'Vantaa', code: 'HEL' },
-                { city: 'Reykjavik', country: 'Iceland', name: 'Keflavík', code: 'KEF' },
-                { city: 'Istanbul', country: 'Turkey', name: 'Istanbul Airport', code: 'IST' },
-                { city: 'Istanbul Sabiha Gökçen', country: 'Turkey', name: 'Sabiha Gökçen', code: 'SAW' },
-                { city: 'Antalya', country: 'Turkey', name: 'Antalya Airport', code: 'TRY' }
+                { city: 'Stockholm', country: 'Sweden', name: 'Arlanda', code: 'ARN', lat: 59.6498, lon: 17.9238 },
+                { city: 'Gothenburg', country: 'Sweden', name: 'Landvetter', code: 'GOT', lat: 57.6628, lon: 12.2798 },
+                { city: 'Copenhagen', country: 'Denmark', name: 'Kastrup', code: 'CPH', lat: 55.618, lon: 12.6508 },
+                { city: 'Oslo', country: 'Norway', name: 'Gardermoen', code: 'OSL', lat: 60.1939, lon: 11.1004 },
+                { city: 'Helsinki', country: 'Finland', name: 'Vantaa', code: 'HEL', lat: 60.3172, lon: 24.9633 },
+                { city: 'Reykjavik', country: 'Iceland', name: 'Keflavík', code: 'KEF', lat: 63.985, lon: -22.6056 },
+                { city: 'Istanbul', country: 'Turkey', name: 'Istanbul Airport', code: 'IST', lat: 41.2753, lon: 28.7519 },
+                { city: 'Istanbul Sabiha Gökçen', country: 'Turkey', name: 'Sabiha Gökçen', code: 'SAW', lat: 40.8986, lon: 29.3092 },
+                { city: 'Antalya', country: 'Turkey', name: 'Antalya Airport', code: 'TRY', lat: 36.8987, lon: 30.8005 }
             ];
 
             const dropdown = document.getElementById('autocompleteDropdown');
@@ -1248,6 +1296,101 @@
             const resultsTitle = document.getElementById('resultsTitle');
             const dateInfo = document.getElementById('dateInfo');
             const cardsGrid = document.getElementById('cardsGrid');
+
+            const countryDefaultHub = {
+                'Europe/Berlin': 'BER',
+                'Europe/Zurich': 'ZRH',
+                'Europe/Vienna': 'VIE',
+                'Europe/London': 'LON',
+                'Europe/Dublin': 'DUB',
+                'Europe/Paris': 'PAR',
+                'Europe/Amsterdam': 'AMS',
+                'Europe/Brussels': 'BRU',
+                'Europe/Madrid': 'MAD',
+                'Europe/Lisbon': 'LIS',
+                'Europe/Rome': 'ROM',
+                'Europe/Athens': 'ATH',
+                'Europe/Prague': 'PRG',
+                'Europe/Warsaw': 'WAW',
+                'Europe/Budapest': 'BUD',
+                'Europe/Bucharest': 'OTP',
+                'Europe/Sofia': 'SOF',
+                'Europe/Belgrade': 'BEG',
+                'Europe/Zagreb': 'ZAG',
+                'Europe/Tirana': 'TIA',
+                'Europe/Riga': 'RIX',
+                'Europe/Vilnius': 'VNO',
+                'Europe/Tallinn': 'TLL',
+                'Europe/Stockholm': 'ARN',
+                'Europe/Copenhagen': 'CPH',
+                'Europe/Oslo': 'OSL',
+                'Europe/Helsinki': 'HEL',
+                'Atlantic/Reykjavik': 'KEF',
+                'Europe/Istanbul': 'IST'
+            };
+
+            function haversineKm(lat1, lon1, lat2, lon2) {
+                const toRad = (deg) => (deg * Math.PI) / 180;
+                const R = 6371;
+                const dLat = toRad(lat2 - lat1);
+                const dLon = toRad(lon2 - lon1);
+                const a =
+                    Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+                    Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) *
+                    Math.sin(dLon / 2) * Math.sin(dLon / 2);
+                return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+            }
+
+            function findNearestAirport(lat, lon) {
+                let best = null;
+                let bestDist = Infinity;
+                for (const a of airportsDatabase) {
+                    if (typeof a.lat !== 'number' || typeof a.lon !== 'number') continue;
+                    const d = haversineKm(lat, lon, a.lat, a.lon);
+                    if (d < bestDist) {
+                        bestDist = d;
+                        best = a;
+                    }
+                }
+                return best;
+            }
+
+            function applyOriginAirport(airportObj) {
+                if (!airportObj) return;
+                state.selectedCode = airportObj.code;
+                state.selectedCity = airportObj.city;
+                originInput.value = `${airportObj.city} (${airportObj.code})`;
+            }
+
+            async function detectDefaultAirport() {
+                // 1) Фолбек по часовому поясу браузера (миттєво, без запитів)
+                try {
+                    const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || '';
+                    const tzCode = countryDefaultHub[tz];
+                    if (tzCode) {
+                        const tzAirport = airportsDatabase.find(a => a.code === tzCode);
+                        if (tzAirport) {
+                            applyOriginAirport(tzAirport);
+                            refreshResultsForCurrentOrigin(false);
+                        }
+                    }
+                } catch (_) {}
+
+                // 2) Точна геолокація браузера (якщо юзер вже дав дозвіл або дасть зараз)
+                if (navigator.geolocation) {
+                    navigator.geolocation.getCurrentPosition(
+                        (pos) => {
+                            const nearest = findNearestAirport(pos.coords.latitude, pos.coords.longitude);
+                            if (nearest && nearest.code !== state.selectedCode) {
+                                applyOriginAirport(nearest);
+                                refreshResultsForCurrentOrigin(false);
+                            }
+                        },
+                        () => {},
+                        { enableHighAccuracy: false, timeout: 4000, maximumAge: 6 * 60 * 60 * 1000 }
+                    );
+                }
+            }
 
             const state = {
                 selectedCode: 'LON',
@@ -1539,6 +1682,29 @@
                 }
             });
 
+            const clearOriginBtn = document.getElementById('clearOriginBtn');
+            if (clearOriginBtn) {
+                clearOriginBtn.addEventListener('click', () => {
+                    originInput.value = '';
+                    originInput.focus();
+                    dropdown.innerHTML = airportsDatabase.slice(0, 8).map(item => `
+                        <div class="autocomplete-item" data-code="${item.code}" data-city="${item.city}">
+                            <span class="city-name">${item.city}, ${item.country}</span>
+                            <span class="iata-code">${item.code}</span>
+                        </div>
+                    `).join('');
+                    dropdown.classList.add('active');
+                });
+            }
+
+            originInput.addEventListener('blur', () => {
+                setTimeout(() => {
+                    if (!originInput.value.trim()) {
+                        originInput.value = `${state.selectedCity} (${state.selectedCode})`;
+                    }
+                }, 150);
+            });
+
             originInput.addEventListener('change', function() {
                 refreshResultsForCurrentOrigin(false);
             });
@@ -1568,7 +1734,7 @@
                     const hotBadge = f.hot ? `<div class="hot-deal">${t.hotDeal}</div>` : '';
                     const bookUrl = buildBookingUrl(f.iata, f.link);
                     const priceLabel = f.isLive && typeof f.price === 'number' && f.price > 0
-                        ? `€${f.price} <span class="roundtrip">${t.roundTrip}</span>`
+                        ? `<span class="roundtrip">from</span> €${f.price} <span class="roundtrip">${t.roundTrip}</span>`
                         : `<span class="roundtrip">Check live fare</span>`;
                     html += `
                         <div class="flight-card">
@@ -1648,6 +1814,7 @@
 
             updatePriceDisplay(180);
             refreshResultsForCurrentOrigin(false);
+            detectDefaultAirport();
         })();
     </script>
 </body>
